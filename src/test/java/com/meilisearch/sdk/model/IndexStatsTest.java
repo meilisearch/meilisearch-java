@@ -12,7 +12,9 @@ import org.json.JSONObject;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-class IndexStatsJsonTest {
+class IndexStatsTest {
+
+    // JSON encoding and decoding with each JsonHandler.
 
     private static final String INDEX_STATS_JSON = "{\"numberOfDocuments\":3,\"isIndexing\":true}";
 
@@ -22,7 +24,7 @@ class IndexStatsJsonTest {
 
     @ParameterizedTest
     @MethodSource("handlers")
-    void decodesIsIndexing(JsonHandler handler) throws Exception {
+    void decodesIsIndexing(JsonHandler handler) {
         IndexStats stats = handler.decode(INDEX_STATS_JSON, IndexStats.class);
 
         assertThat(stats.isIndexing(), is(true));
@@ -31,7 +33,7 @@ class IndexStatsJsonTest {
 
     @ParameterizedTest
     @MethodSource("handlers")
-    void decodesIsIndexingInsideGlobalStats(JsonHandler handler) throws Exception {
+    void decodesIsIndexingInsideGlobalStats(JsonHandler handler) {
         Stats stats =
                 handler.decode("{\"indexes\":{\"movies\":" + INDEX_STATS_JSON + "}}", Stats.class);
 
@@ -40,7 +42,7 @@ class IndexStatsJsonTest {
 
     @ParameterizedTest
     @MethodSource("handlers")
-    void encodesIsIndexingWithApiFieldName(JsonHandler handler) throws Exception {
+    void encodesIsIndexingWithApiFieldName(JsonHandler handler) {
         IndexStats stats = new IndexStats(3, true, null, 0, 0, 0, 0);
 
         JSONObject json = new JSONObject(handler.encode(stats));
