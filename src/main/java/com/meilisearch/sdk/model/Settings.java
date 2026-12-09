@@ -33,6 +33,7 @@ public class Settings {
     protected TypoTolerance typoTolerance;
     protected Pagination pagination;
     protected Faceting faceting;
+    protected WordPosition wordPosition;
     protected String[] dictionary;
     protected String proximityPrecision;
     protected Integer searchCutoffMs;

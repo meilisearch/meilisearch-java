@@ -1094,6 +1094,47 @@ public class Index implements Serializable {
     }
 
     /**
+     * Gets the word position field of the index
+     *
+     * @return WordPosition instance from Index
+     * @throws MeilisearchException if an error occurs
+     * @see <a
+     *     href="https://www.meilisearch.com/docs/reference/api/settings#get-word-position-settings">API
+     *     specification</a>
+     */
+    public WordPosition getWordPositionSettings() throws MeilisearchException {
+        return this.settingsHandler.getWordPositionSettings(this.uid);
+    }
+
+    /**
+     * Updates the word position field of the index
+     *
+     * @param wordPosition A WordPosition instance
+     * @return TaskInfo instance
+     * @throws MeilisearchException if an error occurs
+     * @see <a
+     *     href="https://www.meilisearch.com/docs/reference/api/settings#update-word-position-settings">API
+     *     specification</a>
+     */
+    public TaskInfo updateWordPositionSettings(WordPosition wordPosition)
+            throws MeilisearchException {
+        return this.settingsHandler.updateWordPositionSettings(this.uid, wordPosition);
+    }
+
+    /**
+     * Resets the word position field of the index
+     *
+     * @return TaskInfo instance
+     * @throws MeilisearchException if an error occurs
+     * @see <a
+     *     href="https://www.meilisearch.com/docs/reference/api/settings#reset-word-position-settings">API
+     *     specification</a>
+     */
+    public TaskInfo resetWordPositionSettings() throws MeilisearchException {
+        return this.settingsHandler.resetWordPositionSettings(this.uid);
+    }
+
+    /**
      * Gets the dictionary settings of the index
      *
      * @return dictionary of a given uid as String
