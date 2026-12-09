@@ -298,6 +298,14 @@ update_faceting_settings_1: |-
   client.index("books").updateFacetingSettings(newFaceting);
 reset_faceting_settings_1: |-
   client.index("books").resetFacetingSettings();
+get_word_position_settings_1: |-
+  client.index("books").getWordPositionSettings();
+update_word_position_settings_1: |-
+  WordPosition newWordPosition = new WordPosition();
+  newWordPosition.setEnabled(false);
+  client.index("books").updateWordPositionSettings(newWordPosition);
+reset_word_position_settings_1: |-
+  client.index("books").resetWordPositionSettings();
 get_separator_tokens_1: |-
   client.index("articles").getSeparatorTokensSettings();
 update_separator_tokens_1: |-

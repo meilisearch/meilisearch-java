@@ -11,6 +11,7 @@ import com.meilisearch.sdk.model.Pagination;
 import com.meilisearch.sdk.model.Settings;
 import com.meilisearch.sdk.model.TaskInfo;
 import com.meilisearch.sdk.model.TypoTolerance;
+import com.meilisearch.sdk.model.WordPosition;
 import java.util.Map;
 
 /**
@@ -597,6 +598,46 @@ public class SettingsHandler {
     TaskInfo resetFacetingSettings(String uid) throws MeilisearchException {
         return httpClient.delete(
                 settingsPath(uid).addSubroute("faceting").getURL(), TaskInfo.class);
+    }
+
+    /**
+     * Gets the word position settings of the index
+     *
+     * @param uid Index identifier
+     * @return a WordPosition instance that contains all word position settings
+     * @throws MeilisearchException if an error occurs
+     */
+    WordPosition getWordPositionSettings(String uid) throws MeilisearchException {
+        return httpClient.get(
+                settingsPath(uid).addSubroute("word-position").getURL(), WordPosition.class);
+    }
+
+    /**
+     * Updates the word position settings of the index
+     *
+     * @param uid Index identifier
+     * @param wordPosition a WordPosition instance that contains the new word position settings
+     * @return TaskInfo instance
+     * @throws MeilisearchException if an error occurs
+     */
+    TaskInfo updateWordPositionSettings(String uid, WordPosition wordPosition)
+            throws MeilisearchException {
+        return httpClient.patch(
+                settingsPath(uid).addSubroute("word-position").getURL(),
+                wordPosition == null ? httpClient.jsonHandler.encode(wordPosition) : wordPosition,
+                TaskInfo.class);
+    }
+
+    /**
+     * Resets the word position settings of the index
+     *
+     * @param uid Index identifier
+     * @return TaskInfo instance
+     * @throws MeilisearchException if an error occurs
+     */
+    TaskInfo resetWordPositionSettings(String uid) throws MeilisearchException {
+        return httpClient.delete(
+                settingsPath(uid).addSubroute("word-position").getURL(), TaskInfo.class);
     }
 
     /**

@@ -31,6 +31,7 @@ import com.meilisearch.sdk.model.Pagination;
 import com.meilisearch.sdk.model.Settings;
 import com.meilisearch.sdk.model.TaskInfo;
 import com.meilisearch.sdk.model.TypoTolerance;
+import com.meilisearch.sdk.model.WordPosition;
 import com.meilisearch.sdk.utils.Movie;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -1340,6 +1341,45 @@ public class SettingsTest extends AbstractIT {
         assertThat(initialFaceting.getSortFacetValuesBy().get("*"), is(FacetSortValue.ALPHA));
         assertThat(updatedFaceting.getSortFacetValuesBy().get("*"), is(FacetSortValue.COUNT));
         assertThat(facetingAfterReset.getSortFacetValuesBy().get("*"), is(FacetSortValue.ALPHA));
+    }
+
+    /** Tests of the word position setting methods */
+    @Test
+    @DisplayName("Test get word position settings by uid")
+    public void testGetWordPositionSettings() throws Exception {
+        Index index = createIndex("testGetWordPositionSettings");
+        Settings initialSettings = index.getSettings();
+        WordPosition initialWordPosition = index.getWordPositionSettings();
+
+        assertThat(initialSettings.getWordPosition().getEnabled(), is(true));
+        assertThat(initialWordPosition.getEnabled(), is(true));
+    }
+
+    @Test
+    @DisplayName("Test update word position settings")
+    public void testUpdateWordPositionSettings() throws Exception {
+        Index index = createIndex("testUpdateWordPositionSettings");
+
+        index.waitForTask(index.updateWordPositionSettings(new WordPosition(false)).getTaskUid());
+        WordPosition updatedWordPosition = index.getWordPositionSettings();
+
+        assertThat(updatedWordPosition.getEnabled(), is(false));
+        assertThat(index.getSettings().getWordPosition().getEnabled(), is(false));
+    }
+
+    @Test
+    @DisplayName("Test reset word position settings")
+    public void testResetWordPositionSettings() throws Exception {
+        Index index = createIndex("testResetWordPositionSettings");
+
+        index.waitForTask(index.updateWordPositionSettings(new WordPosition(false)).getTaskUid());
+        WordPosition updatedWordPosition = index.getWordPositionSettings();
+
+        index.waitForTask(index.resetWordPositionSettings().getTaskUid());
+        WordPosition wordPositionAfterReset = index.getWordPositionSettings();
+
+        assertThat(updatedWordPosition.getEnabled(), is(false));
+        assertThat(wordPositionAfterReset.getEnabled(), is(true));
     }
 
     /** Tests of the proximity precision setting methods */
