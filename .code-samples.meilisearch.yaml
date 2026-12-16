@@ -829,16 +829,63 @@ federated_search_multi_search_weight_1: |-
   client.multiSearch(multiSearchRequest, new MultiSearchFederation());
 search_rules_guide_enable_1: |-
   client.experimentalFeatures(Map.of("dynamicSearchRules", true));
+search_rules_guide_create_rule_1: |-
+  Map<String, Object> conditions = Map.of("query", Map.of("words", "invoice"));
+
+  Map<String, Object> actions = Map.of(
+      "pin", List.of(Map.of("indexUid", "support", "id", "billing-workspace-overview", "position", 0)));
+
+  DynamicSearchRule rule = new DynamicSearchRule(
+      "invoice-help", "Promote billing help for invoice searches", 0, true, conditions, actions);
+
+  client.updateDynamicSearchRule("invoice-help", rule);
 search_rules_guide_get_rule_1: |-
   client.getDynamicSearchRule("invoice-help");
 search_rules_guide_search_1: |-
   client.index("support").search("invoice settings");
+search_rules_guide_boost_1: |-
+  DynamicSearchRule rule = new DynamicSearchRule();
+  rule.setDescription("Boost the products on sale during the summer sale");
+  rule.setActive(true);
+  rule.setConditions(Map.of(
+      "time", Map.of("start", "2026-06-01T00:00:00Z", "end", "2026-06-30T23:59:59Z")));
+  rule.setActions(Map.of(
+      "scale", List.of(Map.of("indexUid", "products", "filter", "on_sale = true", "weight", 1.5))));
+  client.updateDynamicSearchRule("summer-sale", rule);
+search_rules_guide_deboost_1: |-
+  DynamicSearchRule rule = new DynamicSearchRule();
+  rule.setDescription("Show the out-of-stock products after the others");
+  rule.setActive(true);
+  rule.setActions(Map.of(
+      "scale", List.of(Map.of("indexUid", "products", "filter", "stock = 0", "weight", 0.5))));
+  client.updateDynamicSearchRule("out-of-stock-last", rule);
+search_rules_guide_hide_1: |-
+  DynamicSearchRule rule = new DynamicSearchRule();
+  rule.setDescription("Keep the discontinued products out of the results");
+  rule.setActive(true);
+  rule.setActions(Map.of(
+      "scale", List.of(Map.of("indexUid", "products", "filter", "status = Discontinued", "weight", 0))));
+  client.updateDynamicSearchRule("hide-discontinued", rule);
 search_rules_guide_list_1: |-
   DynamicSearchRulesQuery query = new DynamicSearchRulesQuery()
     .setOffset(0)
     .setLimit(20)
     .setFilter(Map.of("query", "summer", "active", true));
   client.listDynamicSearchRules(query);
+search_rules_guide_pause_1: |-
+  DynamicSearchRule rule = new DynamicSearchRule();
+  rule.setActive(false);
+  client.updateDynamicSearchRule("summer-sale", rule);
+search_rules_guide_pin_multiple_1: |-
+  DynamicSearchRule rule = new DynamicSearchRule();
+  rule.setDescription("Show our two coffee picks first for coffee searches");
+  rule.setActive(true);
+  rule.setConditions(Map.of("query", Map.of("words", "coffee")));
+  rule.setActions(Map.of(
+      "pin", List.of(
+          Map.of("indexUid", "products", "id", "5", "position", 0),
+          Map.of("indexUid", "products", "id", "3", "position", 1))));
+  client.updateDynamicSearchRule("coffee-top-picks", rule);
 chat_create_key_1: |-
   Key keyInfo = new Key();
   keyInfo.setName("Chat API Key");
