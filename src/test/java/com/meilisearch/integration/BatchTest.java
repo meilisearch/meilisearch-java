@@ -16,6 +16,8 @@ public class BatchTest extends AbstractIT {
         this.setUp();
         this.setUpJacksonClient();
         cleanup();
+        // Ensure at least one batch exists, even on a fresh instance.
+        createEmptyIndex("BatchTest");
     }
 
     @AfterAll
