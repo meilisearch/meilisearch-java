@@ -22,8 +22,9 @@ swap_indexes_1: |-
           };
   TaskInfo task = client.swapIndexes(params);
 get_one_document_1: |-
-  DocumentQuery query = new DocumentQuery().setFields(new String[] {"id", "title", "poster", "release_date"});
-  client.index("movies").getDocument("25684", query);
+  DocumentQuery query = new DocumentQuery();
+  query.setFields(new String[] {"id", "title", "poster", "release_date"});
+  client.index("movies").getDocument("25684", query, TargetClassName.class);
 get_documents_1: |-
   DocumentsQuery query = new DocumentsQuery().setLimit(2).setFilter(new String[] {"genres = action"});
   client.index("movies").getDocuments(query, TargetClassName.class);
@@ -43,7 +44,7 @@ add_or_replace_documents_1: |-
     + "}]"
   );
 add_or_update_documents_1: |-
-  client.index("movies").updateDocuments("[{
+  client.index("movies").updateDocuments("[{"
     + "\"id\": 287947,"
     + "\"title\": \"Shazam ⚡️\","
     + "\"genres\": \"comedy\""
@@ -71,10 +72,10 @@ get_all_tasks_1: |-
 get_task_1: |-
   client.getTask(1);
 delete_tasks_1: |-
-  DeleteTasksQuery query = new DeleteTasksQuery().setUids(new int[] {1, 2})
+  DeleteTasksQuery query = new DeleteTasksQuery().setUids(new int[] {1, 2});
   client.deleteTasks(query);
 cancel_tasks_1: |-
-  CancelTasksQuery query = new CancelTasksQuery().setUids(new int[] {1, 2})
+  CancelTasksQuery query = new CancelTasksQuery().setUids(new int[] {1, 2});
   client.cancelTasks(query);
 get_all_tasks_paginating_1: |-
   TasksQuery query = new TasksQuery()
@@ -112,7 +113,7 @@ update_a_key_1: |-
 
   client.updateKey("6062abda-a5aa-4414-ac91-ecd7944c0f8d", keyChanges);
 delete_a_key_1: |-
-  client.deleteKey("6062abda-a5aa-4414-ac91-ecd7944c0f8d")
+  client.deleteKey("6062abda-a5aa-4414-ac91-ecd7944c0f8d");
 get_settings_1: |-
   client.index("movies").getSettings();
 update_settings_1: |-
@@ -341,7 +342,7 @@ get_version_1: |-
 distinct_attribute_guide_1: |-
   client.index("jackets").updateDistinctAttributeSettings("product_id");
 field_properties_guide_displayed_1: |-
-  String[] attributes = {"title", "overview", "genres", "release_date"}
+  String[] attributes = {"title", "overview", "genres", "release_date"};
   client.index("movies").updateDisplayedAttributesSettings(attributes);
 filtering_guide_1: |-
   SearchRequest searchRequest = SearchRequest.builder().q("Avengers").filter(new String[] {"release_date > \"795484800\""}).build();
@@ -401,7 +402,7 @@ getting_started_add_documents: |-
   // implementation 'com.meilisearch.sdk:meilisearch-java:0.22.2'
 
   // In your .java file:
-  import com.meilisearch.sdk;
+  import com.meilisearch.sdk.*;
   import java.nio.file.Files;
   import java.nio.file.Path;
 
@@ -428,7 +429,7 @@ faceted_search_1: |-
     "language"
   }).build();
   client.index("books").search(searchRequest);
-faceted_search_update_settings_1:
+faceted_search_update_settings_1: |-
   client.index("movie_ratings").updateFilterableAttributesSettings(new String[]
   {
   "genres",
@@ -436,7 +437,7 @@ faceted_search_update_settings_1:
   "language"
   });
 add_movies_json_1: |-
-  import com.meilisearch.sdk;
+  import com.meilisearch.sdk.*;
   import org.json.JSONArray;
   import java.nio.file.Files;
   import java.nio.file.Path;
@@ -507,13 +508,13 @@ geosearch_guide_sort_usage_1: |-
   SearchRequest searchRequest = SearchRequest.builder().q("").sort(new String[] {"_geoPoint(48.8561446,2.2978204):asc"}).build();
   client.index("restaurants").search(searchRequest);
 geosearch_guide_sort_usage_2: |-
-  SearchRequest searchRequest = SearchRequest.builder().q()("").sort(new String[] {
+  SearchRequest searchRequest = SearchRequest.builder().q("").sort(new String[] {
       "_geoPoint(48.8561446,2.2978204):asc",
-      "rating:desc",
+      "rating:desc"
     }).build();
   client.index("restaurants").search(searchRequest);
 geosearch_guide_filter_usage_3: |-
-  SearchRequest searchRequest = SearchRequest.builder().q()("").filter(new String[] {
+  SearchRequest searchRequest = SearchRequest.builder().q("").filter(new String[] {
       "_geoBoundingBox([45.494181, 9.214024], [45.449484, 9.179175])"
     }).build();
   client.index("restaurants").search(searchRequest);
@@ -539,7 +540,7 @@ tenant_token_guide_generate_sdk_1: |-
   Map<String, Object> searchRules = new HashMap<String, Object>();
   searchRules.put("patient_medical_records", filters);
 
-  Date expiresAt = new SimpleDateFormat("yyyy-MM-dd").parse("2025-12-20");
+  Date expiresAt = new SimpleDateFormat("yyyy-MM-dd").parse("2030-12-20");
   TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
   TenantTokenOptions options = new TenantTokenOptions();
   options.setApiKey("B5KdX2MY2jV6EXfUs6scSfmC...");
@@ -550,7 +551,7 @@ tenant_token_guide_search_sdk_1: |-
   Client frontEndClient = new Client(new Config("MEILISEARCH_URL", token));
   frontEndClient.index("patient_medical_records").search("blood test");
 date_guide_index_1: |-
-  import com.meilisearch.sdk;
+  import com.meilisearch.sdk.*;
   import org.json.JSONArray;
   import java.nio.file.Files;
   import java.nio.file.Path;
@@ -585,15 +586,16 @@ async_guide_filter_by_statuses_1: |-
   client.getTasks(query);
 multi_search_1: |-
   MultiSearchRequest multiSearchRequest = new MultiSearchRequest();
-  multiIndexSearch.addQuery(new IndexSearchRequest("movies").setQuery("pooh").setLimit(5));
-  multiIndexSearch.addQuery(new IndexSearchRequest("movies").setQuery("nemo").setLimit(5));
-  multiIndexSearch.addQuery(new IndexSearchRequest("movie_ratings").setQuery("us"));
+  multiSearchRequest.addQuery(new IndexSearchRequest("movies").setQuery("pooh").setLimit(5));
+  multiSearchRequest.addQuery(new IndexSearchRequest("movies").setQuery("nemo").setLimit(5));
+  multiSearchRequest.addQuery(new IndexSearchRequest("movie_ratings").setQuery("us"));
 
   client.multiSearch(multiSearchRequest);
-get_similar_post_1: SimilarDocumentRequest query = new SimilarDocumentRequest()
-  .setId("143")
-  .setEmbedder("manual");
-  client.index("movies").searchSimilarDocuments(query)
+get_similar_post_1: |-
+  SimilarDocumentRequest query = new SimilarDocumentRequest()
+    .setId("143")
+    .setEmbedder("manual");
+  client.index("movies").searchSimilarDocuments(query);
 distinct_attribute_guide_filterable_1: |-
   Settings settings = new Settings();
   settings.setFilterableAttributes(new String[] { "product_id", "SKU", "url" });
@@ -605,11 +607,11 @@ get_localized_attribute_settings_1: |-
   client.index("INDEX_NAME").getLocalizedAttributesSettings();
 update_localized_attribute_settings_1: |-
   LocalizedAttribute attribute = new LocalizedAttribute();
-  attribute.setAttributePatterns(new String[] {"jpn"});
-  attribute.setLocales(new String[] {"*_ja"});
+  attribute.setAttributePatterns(new String[] {"*_ja"});
+  attribute.setLocales(new String[] {"jpn"});
 
   client.index("INDEX_NAME").updateLocalizedAttributesSettings(
-    new LocalizedAttributes[] {attribute}
+    new LocalizedAttribute[] {attribute}
   );
 reset_localized_attribute_settings_1: |-
   client.index("INDEX_NAME").resetLocalizedAttributesSettings();
@@ -623,49 +625,32 @@ compact_index_1: |-
 webhooks_get_1: |-
   client.getWebhooks();
 webhooks_get_single_1: |-
-  client.getWebhook();
+  client.getWebhook(UUID.fromString("WEBHOOK_UUID"));
 webhooks_post_1: |-
   HashMap<String, Object> headers = new HashMap<>();
-  headers.put("authorization", "MASTER_KEY");
-  headers.put("referer", "http://example.com");
-  CreateUpdateWebhookRequest webhookReq1 = new CreateUpdateWebhookRequest("http://webiste.com", headers);
+  headers.put("authorization", "SECURITY_KEY");
+  headers.put("referer", "https://example.com");
+  CreateUpdateWebhookRequest webhookReq = new CreateUpdateWebhookRequest("WEBHOOK_TARGET_URL", headers);
 
-  Webhook webhook = client.createWebhook();
+  client.createWebhook(webhookReq);
 webhooks_patch_1: |-
-  Webhook webhook = this.client.createWebhook(webhookReq1);
   HashMap<String, Object> headers = new HashMap<>();
   headers.put("referer", null);
-  CreateUpdateWebhookRequest webhookReq2 = new CreateUpdateWebhookRequest(webhook.getUrl(), headers);
+  CreateUpdateWebhookRequest webhookReq = new CreateUpdateWebhookRequest("WEBHOOK_TARGET_URL", headers);
 
-  Webhook updated_webhook = this.client.updateWebhook(webhook.getUuid(), webhookReq2);
+  client.updateWebhook(UUID.fromString("WEBHOOK_UUID"), webhookReq);
 webhooks_delete_1: |-
-  this.client.deleteWebhook("WEBHOOK_UUID");
+  client.deleteWebhook(UUID.fromString("WEBHOOK_UUID"));
 
 post_render_template_1: |-
-  Map<String, Boolean> features = new HashMap<>();
-  features.put("renderRoute", true);
-  client.experimentalFeatures(features);
-
-  Map<String, Object> template = new HashMap<>();
-  template.put("kind", "inlineDocumentTemplate");
-  template.put("inline", "Product {{doc.name}} is a {{doc.color}} {{doc.category}}.");
-
-  Map<String, Object> product = new HashMap<>();
-  product.put("name", "Nike Air Max");
-  product.put("color", "Black");
-  product.put("category", "Shoes");
-
-  Map<String, Object> input = new HashMap<>();
-  input.put("kind", "inlineDocument");
-  input.put("inline", product);
-
   RenderTemplateRequest request = new RenderTemplateRequest()
-      .setTemplate(template)
-      .setInput(input);
-
+    .setTemplate(Map.of(
+      "kind", "inlineDocumentTemplate",
+      "inline", "An inline document template rendered on {{doc.id}}"))
+    .setInput(Map.of(
+      "kind", "inlineDocument",
+      "inline", Map.of("id", "this document")));
   client.renderTemplate(request);
-
-
 list_dynamic_search_rules_1: |-
   DynamicSearchRulesQuery query = new DynamicSearchRulesQuery();
   Results<DynamicSearchRule> rules = client.listDynamicSearchRules(query);
@@ -685,3 +670,879 @@ patch_dynamic_search_rule_1: |-
   TaskInfo task = client.updateDynamicSearchRule("black-friday", rule);
 delete_dynamic_search_rule_1: |-
   TaskInfo task = client.deleteDynamicSearchRule("black-friday");
+update_faceting_settings_max_values_per_facet_1: |-
+  Faceting newFaceting = new Faceting();
+  newFaceting.setMaxValuesPerFacet(20);
+  client.index("books").updateFacetingSettings(newFaceting);
+multilingual_dataset_guide_update_localized_attributes_1: |-
+  LocalizedAttribute english = new LocalizedAttribute();
+  english.setAttributePatterns(new String[] {"*_en"});
+  english.setLocales(new String[] {"eng"});
+
+  LocalizedAttribute german = new LocalizedAttribute();
+  german.setAttributePatterns(new String[] {"*_de"});
+  german.setLocales(new String[] {"deu"});
+
+  LocalizedAttribute french = new LocalizedAttribute();
+  french.setAttributePatterns(new String[] {"*_fr"});
+  french.setLocales(new String[] {"fra"});
+
+  client.index("INDEX_NAME").updateLocalizedAttributesSettings(
+    new LocalizedAttribute[] {english, german, french});
+update_embedders_1: |-
+  Map<String, Embedder> embedders = new HashMap<>();
+  embedders.put("default", Embedder.builder()
+    .source(EmbedderSource.OPEN_AI)
+    .apiKey("OPEN_AI_API_KEY")
+    .model("text-embedding-3-small")
+    .documentTemplate("A document titled '{{doc.title}}' whose description starts with {{doc.overview|truncatewords: 20}}")
+    .build());
+  client.index("INDEX_NAME").updateEmbeddersSettings(embedders);
+update_embedders_distribution_1: |-
+  HashMap<String, Embedder> embedders = new HashMap<>();
+  embedders.put("default", Embedder.builder()
+    .source(EmbedderSource.OPEN_AI)
+    .model("text-embedding-3-small")
+    .distribution(EmbedderDistribution.custom(0.7, 0.3))
+    .build());
+  Settings settings = new Settings();
+  settings.setEmbedders(embedders);
+  client.index("INDEX_NAME").updateSettings(settings);
+get_documents_post_with_filter_1: |-
+  DocumentsQuery query = new DocumentsQuery().setFilter(new String[] {"genres = Action AND rating > 8"});
+  client.index("movies").getDocuments(query, TargetClassName.class);
+update_experimental_features_1: |-
+  client.experimentalFeatures(Map.of("metrics", true));
+geosearch_guide_filter_settings_2: |-
+  client.index("neighborhoods").updateFilterableAttributesSettings(new String[] {"_geojson"});
+basic_security_tutorial_admin_1: |-
+  Client client = new Client(new Config("MEILISEARCH_URL", "DEFAULT_ADMIN_API_KEY"));
+  client.createIndex("medical_records", "id");
+basic_security_tutorial_search_1: |-
+  Client client = new Client(new Config("MEILISEARCH_URL", "DEFAULT_SEARCH_API_KEY"));
+  client.index("medical_records").search("appointments");
+tenant_token_guide_search_no_sdk_1: |-
+  Client client = new Client(new Config("MEILISEARCH_URL", "TENANT_TOKEN"));
+  client.index("patient_medical_records").search("");
+updating_guide_check_version_new_authorization_header: |-
+  Client client = new Client(new Config("http://<your-domain-name>", "API_KEY"));
+  client.getVersion();
+updating_guide_create_dump: |-
+  Client client = new Client(new Config("http://<your-domain-name>", "API_KEY"));
+  client.createDump();
+async_guide_filter_by_statuses_2: |-
+  TasksQuery query = new TasksQuery().setStatuses(new String[] {"failed", "canceled"});
+  client.getTasks(query);
+search_parameter_guide_vector_1: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .vector(new Double[] {0.0, 1.0, 2.0})
+    .hybrid(Hybrid.builder().embedder("EMBEDDER_NAME").build())
+    .build();
+  client.index("INDEX_NAME").search(searchRequest);
+render_template_guide_1: |-
+  RenderTemplateRequest request = new RenderTemplateRequest()
+    .setTemplate(Map.of(
+      "kind", "inlineDocumentTemplate",
+      "inline", "A movie called {{doc.title}} whose description starts with: {{doc.overview|truncatewords:10}}"))
+    .setInput(Map.of(
+      "kind", "indexDocument",
+      "indexUid", "movies",
+      "id", "2"));
+  client.renderTemplate(request);
+render_template_guide_2: |-
+  RenderTemplateRequest request = new RenderTemplateRequest()
+    .setTemplate(Map.of(
+      "kind", "documentTemplate",
+      "indexUid", "movies",
+      "embedder", "OpenAI"))
+    .setInput(Map.of(
+      "kind", "inlineDocument",
+      "inline", Map.of(
+        "id", "some new docid",
+        "title", "My New Movie",
+        "overview", "A nice overview for my new movie")));
+  client.renderTemplate(request);
+render_template_guide_3: |-
+  RenderTemplateRequest request = new RenderTemplateRequest()
+    .setTemplate(Map.of(
+      "kind", "inlineDocumentTemplate",
+      "inline", "A buggy template that refers to an unavailable field: {{doc.doesnotexist}}"))
+    .setInput(Map.of(
+      "kind", "indexDocument",
+      "indexUid", "movies",
+      "id", "2"));
+  client.renderTemplate(request);
+update_experimental_features_contains_1: |-
+  client.experimentalFeatures(Map.of("containsFilter", true));
+update_experimental_features_multimodal_1: |-
+  client.experimentalFeatures(Map.of("multimodal", true));
+ai_search_user_embeddings_documents_1: |-
+  client.index("INDEX_NAME").addDocuments("["
+    + "{\"id\": 0, \"_vectors\": {\"EMBEDDER_NAME\": [0, 0.8, -0.2]}, \"text\": \"frying pan\"},"
+    + "{\"id\": 1, \"_vectors\": {\"EMBEDDER_NAME\": [1, -0.2, 0]}, \"text\": \"baking dish\"}"
+    + "]");
+ai_search_user_embeddings_search_vector_filter_1: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .vector(new Double[] {0.0, 1.0, 2.0})
+    .filter(new String[] {"price < 10"})
+    .sort(new String[] {"price:asc"})
+    .hybrid(Hybrid.builder().embedder("EMBEDDER_NAME").build())
+    .build();
+  client.index("INDEX_NAME").search(searchRequest);
+user_provided_embeddings_settings_1: |-
+  HashMap<String, Embedder> embedders = new HashMap<>();
+  embedders.put("EMBEDDER_NAME", Embedder.builder()
+    .source(EmbedderSource.USER_PROVIDED)
+    .dimensions(MODEL_DIMENSIONS)
+    .build());
+  Settings settings = new Settings();
+  settings.setEmbedders(embedders);
+  client.index("INDEX_NAME").updateSettings(settings);
+image_search_user_embeddings_search_1: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .vector(VECTORIZED_QUERY)
+    .hybrid(Hybrid.builder().embedder("EMBEDDER_NAME").build())
+    .build();
+  client.index("INDEX_NAME").search(searchRequest);
+image_search_user_embeddings_search_q_1: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .vector(VECTORIZED_QUERY)
+    .hybrid(Hybrid.builder().embedder("EMBEDDER_NAME").build())
+    .q("QUERY")
+    .build();
+  client.index("INDEX_NAME").search(searchRequest);
+federated_search_multi_search_1: |-
+  MultiSearchRequest multiSearchRequest = new MultiSearchRequest();
+  multiSearchRequest.addQuery(new IndexSearchRequest("chats").setQuery("natasha"));
+  multiSearchRequest.addQuery(new IndexSearchRequest("profiles").setQuery("natasha"));
+  multiSearchRequest.addQuery(new IndexSearchRequest("tickets").setQuery("natasha"));
+
+  client.multiSearch(multiSearchRequest, new MultiSearchFederation());
+federated_search_multi_search_weight_1: |-
+  MultiSearchRequest multiSearchRequest = new MultiSearchRequest();
+  multiSearchRequest.addQuery(new IndexSearchRequest("chats").setQuery("rotondo"));
+  multiSearchRequest.addQuery(new IndexSearchRequest("profiles")
+    .setQuery("rotondo")
+    .setFederationOptions(new FederationOptions().setWeight(1.2)));
+  multiSearchRequest.addQuery(new IndexSearchRequest("tickets").setQuery("rotondo"));
+
+  client.multiSearch(multiSearchRequest, new MultiSearchFederation());
+search_rules_guide_enable_1: |-
+  client.experimentalFeatures(Map.of("dynamicSearchRules", true));
+search_rules_guide_get_rule_1: |-
+  client.getDynamicSearchRule("invoice-help");
+search_rules_guide_search_1: |-
+  client.index("support").search("invoice settings");
+search_rules_guide_list_1: |-
+  DynamicSearchRulesQuery query = new DynamicSearchRulesQuery()
+    .setOffset(0)
+    .setLimit(20)
+    .setFilter(Map.of("query", "summer", "active", true));
+  client.listDynamicSearchRules(query);
+chat_create_key_1: |-
+  Key keyInfo = new Key();
+  keyInfo.setName("Chat API Key");
+  keyInfo.setDescription("API key for chat completions");
+  keyInfo.setActions(new String[] {"search", "chatCompletions"});
+  keyInfo.setIndexes(new String[] {"*"});
+  keyInfo.setExpiresAt(null);
+
+  client.createKey(keyInfo);
+image_search_multimodal_search_text_1: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("a mountain sunset with snow")
+    .hybrid(Hybrid.builder().embedder("MULTIMODAL_EMBEDDER_NAME").build())
+    .build();
+  client.index("INDEX_NAME").search(searchRequest);
+ai_search_getting_started_embedders_1: |-
+  Map<String, Embedder> embedders = new HashMap<>();
+  embedders.put("products-openai", Embedder.builder()
+    .source(EmbedderSource.OPEN_AI)
+    .apiKey("OPEN_AI_API_KEY")
+    .model("text-embedding-3-small")
+    .documentTemplate("An object used in a kitchen named '{{doc.name}}'")
+    .build());
+  client.index("kitchenware").updateEmbeddersSettings(embedders);
+ai_search_getting_started_search_1: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("kitchen utensils made of wood")
+    .hybrid(Hybrid.builder().embedder("products-openai").build())
+    .build();
+  client.index("kitchenware").search(searchRequest);
+configure_rest_embedder_1: |-
+  Map<String, Embedder> embedders = new HashMap<>();
+  embedders.put("EMBEDDER_NAME", Embedder.builder()
+    .source(EmbedderSource.REST)
+    .url("PROVIDER_URL")
+    .request(Map.of(
+      "model", "MODEL_NAME",
+      "input", List.of("{{text}}", "{{..}}")))
+    .response(Map.of(
+      "data", List.of(Map.of("embedding", "{{embedding}}"), "{{..}}")))
+    .apiKey("PROVIDER_API_KEY")
+    .documentTemplate("SHORT_AND_RELEVANT_DOCUMENT_TEMPLATE")
+    .build());
+  client.index("INDEX_NAME").updateEmbeddersSettings(embedders);
+migration_filterable_sortable_settings_1: |-
+  Settings settings = new Settings();
+  settings.setFilterableAttributes(new String[] {"category", "price", "status", "_geo"});
+  settings.setSortableAttributes(new String[] {"price", "created_at", "_geo"});
+  client.index("INDEX_NAME").updateSettings(settings);
+huggingface_gpu_embedders_1: |-
+  Map<String, Embedder> embedders = new HashMap<>();
+  embedders.put("default", Embedder.builder()
+    .source(EmbedderSource.HUGGING_FACE)
+    .build());
+  client.index("INDEX_NAME").updateEmbeddersSettings(embedders);
+update_experimental_features_network_1: |-
+  client.experimentalFeatures(Map.of("network", true));
+sharding_search_by_shard_1: |-
+  SearchRequest searchRequest = SearchRequest.builder().q("batman").filter(new String[] {"_shard = \"shard-a\""}).build();
+  client.index("movies").search(searchRequest);
+debug_search_performance_1: |-
+  SearchRequest searchRequest = SearchRequest.builder().q("glass").showPerformanceDetails(true).build();
+  client.index("movies").search(searchRequest);
+debug_search_performance_3: |-
+  MultiSearchRequest multiSearchRequest = new MultiSearchRequest();
+  multiSearchRequest.addQuery(new IndexSearchRequest("movies").setQuery("glass"));
+  multiSearchRequest.addQuery(new IndexSearchRequest("books").setQuery("glass"));
+
+  client.multiSearch(multiSearchRequest, new MultiSearchFederation().setShowPerformanceDetails(true));
+debug_search_performance_4: |-
+  SimilarDocumentRequest query = new SimilarDocumentRequest()
+    .setId("143")
+    .setEmbedder("EMBEDDER_NAME")
+    .setShowPerformanceDetails(true);
+  client.index("movies").searchSimilarDocuments(query);
+performance_tuning_1: |-
+  FilterableAttributesFilter equalityOnly = new FilterableAttributesFilter();
+  equalityOnly.setEquality(true);
+  equalityOnly.setComparison(false);
+
+  FilterableAttributesFeatures categoryFeatures = new FilterableAttributesFeatures();
+  categoryFeatures.setFacetSearch(false);
+  categoryFeatures.setFilter(equalityOnly);
+
+  FilterableAttributesConfig category = new FilterableAttributesConfig();
+  category.setAttributePatterns(new String[] {"category", "brand"});
+  category.setFeatures(categoryFeatures);
+
+  FilterableAttributesFilter comparisonOnly = new FilterableAttributesFilter();
+  comparisonOnly.setEquality(false);
+  comparisonOnly.setComparison(true);
+
+  FilterableAttributesFeatures priceFeatures = new FilterableAttributesFeatures();
+  priceFeatures.setFacetSearch(false);
+  priceFeatures.setFilter(comparisonOnly);
+
+  FilterableAttributesConfig price = new FilterableAttributesConfig();
+  price.setAttributePatterns(new String[] {"price"});
+  price.setFeatures(priceFeatures);
+
+  client.index("products").updateGranularFilterableAttributesSettings(
+    new FilterableAttributesConfig[] {category, price});
+typo_tolerance_guide_5: |-
+  TypoTolerance typoTolerance = new TypoTolerance();
+  typoTolerance.setDisableOnNumbers(true);
+  client.index("products").updateTypoToleranceSettings(typoTolerance);
+performance_tuning_2: |-
+  TypoTolerance typoTolerance = new TypoTolerance();
+  HashMap<String, Integer> minWordSizeTypos = new HashMap<>();
+  minWordSizeTypos.put("oneTypo", 6);
+  minWordSizeTypos.put("twoTypos", 12);
+  typoTolerance.setMinWordSizeForTypos(minWordSizeTypos);
+  client.index("products").updateTypoToleranceSettings(typoTolerance);
+performance_tuning_3: |-
+  TypoTolerance typoTolerance = new TypoTolerance();
+  typoTolerance.setDisableOnAttributes(new String[] {"sku", "product_code"});
+  client.index("products").updateTypoToleranceSettings(typoTolerance);
+performance_tuning_4: |-
+  client.index("products").updateSearchCutoffMsSettings(500);
+basic_search_1: |-
+  client.index("movies").search("galaxy");
+basic_search_2: |-
+  client.index("movies").search("galxy");
+basic_search_3: |-
+  client.index("movies").search("dark knight");
+basic_search_4: |-
+  SearchRequest searchRequest = SearchRequest.builder().q("action").limit(5).offset(10).build();
+  client.index("movies").search(searchRequest);
+phrase_search_1: |-
+  client.index("movies").search("\"star wars\" \"empire strikes\"");
+placeholder_search_1: |-
+  client.index("movies").search("");
+placeholder_search_2: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("")
+    .filter(new String[] {"genres = Action"})
+    .sort(new String[] {"rating:desc"})
+    .build();
+  client.index("movies").search(searchRequest);
+placeholder_search_3: |-
+  SearchRequest searchRequest = SearchRequest.builder().q("").facets(new String[] {"genres", "release_year"}).build();
+  client.index("movies").search(searchRequest);
+placeholder_search_4: |-
+  SearchRequest searchRequest = SearchRequest.builder().q("").limit(20).offset(40).build();
+  client.index("movies").search(searchRequest);
+search_with_snippets_1: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("american hero")
+    .attributesToHighlight(new String[] {"title", "overview"})
+    .build();
+  client.index("movies").search(searchRequest);
+search_with_snippets_2: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("american hero")
+    .attributesToHighlight(new String[] {"title", "overview"})
+    .highlightPreTag("<mark>")
+    .highlightPostTag("</mark>")
+    .build();
+  client.index("movies").search(searchRequest);
+search_with_snippets_3: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("romance")
+    .attributesToCrop(new String[] {"overview"})
+    .cropLength(20)
+    .build();
+  client.index("movies").search(searchRequest);
+search_with_snippets_4: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("adventure")
+    .attributesToCrop(new String[] {"overview:30", "tagline:10"})
+    .build();
+  client.index("movies").search(searchRequest);
+search_with_snippets_5: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("space adventure")
+    .attributesToHighlight(new String[] {"title", "overview"})
+    .attributesToCrop(new String[] {"overview"})
+    .cropLength(30)
+    .highlightPreTag("<mark>")
+    .highlightPostTag("</mark>")
+    .build();
+  client.index("movies").search(searchRequest);
+attributes_to_search_on_1: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("adventure")
+    .attributesToSearchOn(new String[] {"title"})
+    .build();
+  client.index("movies").search(searchRequest);
+highlight_search_results_1: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("knight")
+    .attributesToHighlight(new String[] {"title", "overview"})
+    .build();
+  client.index("movies").search(searchRequest);
+highlight_search_results_2: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("knight")
+    .attributesToHighlight(new String[] {"*"})
+    .build();
+  client.index("movies").search(searchRequest);
+highlight_search_results_3: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("knight")
+    .attributesToHighlight(new String[] {"title"})
+    .highlightPreTag("<strong class=\"highlight\">")
+    .highlightPostTag("</strong>")
+    .build();
+  client.index("movies").search(searchRequest);
+highlight_search_results_4: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("battle")
+    .attributesToCrop(new String[] {"overview"})
+    .cropLength(20)
+    .build();
+  client.index("movies").search(searchRequest);
+highlight_search_results_5: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("mystery")
+    .attributesToCrop(new String[] {"overview:40", "tagline:10"})
+    .build();
+  client.index("movies").search(searchRequest);
+highlight_search_results_6: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("mystery")
+    .attributesToCrop(new String[] {"overview"})
+    .cropMarker(" [...]")
+    .build();
+  client.index("movies").search(searchRequest);
+highlight_search_results_7: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("space adventure")
+    .attributesToHighlight(new String[] {"title", "overview"})
+    .attributesToCrop(new String[] {"overview"})
+    .cropLength(25)
+    .highlightPreTag("<mark>")
+    .highlightPostTag("</mark>")
+    .cropMarker("...")
+    .build();
+  client.index("movies").search(searchRequest);
+use_matching_strategy_1: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("batman dark knight")
+    .matchingStrategy(MatchingStrategy.LAST)
+    .build();
+  client.index("movies").search(searchRequest);
+use_matching_strategy_2: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("batman dark knight")
+    .matchingStrategy(MatchingStrategy.ALL)
+    .build();
+  client.index("movies").search(searchRequest);
+use_matching_strategy_3: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("the dark knight rises")
+    .matchingStrategy(MatchingStrategy.FREQUENCY)
+    .build();
+  client.index("movies").search(searchRequest);
+ranking_score_1: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("batman dark knight")
+    .showRankingScore(true)
+    .build();
+  client.index("movies").search(searchRequest);
+ranking_score_2: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("batman dark knight")
+    .showRankingScore(true)
+    .showRankingScoreDetails(true)
+    .build();
+  client.index("movies").search(searchRequest);
+indexing_getting_started_search_1: |-
+  client.index("movies").search("wonder");
+add_and_update_documents_1: |-
+  client.index("movies").addDocuments("["
+    + "{\"id\": 1, \"title\": \"Movie One\"},"
+    + "{\"id\": 2, \"title\": \"Movie Two\"},"
+    + "{\"id\": 3, \"title\": \"Movie Three\"}"
+    + "]");
+delete_documents_at_scale_1: |-
+  client.index("listings").updateFilterableAttributesSettings(new String[] {"status", "expires_at"});
+update_experimental_features_foreign_keys_1: |-
+  client.experimentalFeatures(Map.of("foreignKeys", true));
+document_relations_1: |-
+  client.index("actors").addDocuments("["
+    + "{\"id\": 1, \"name\": \"Tom Hanks\", \"born\": 1956},"
+    + "{\"id\": 2, \"name\": \"Robin Wright\", \"born\": 1966},"
+    + "{\"id\": 3, \"name\": \"Gary Sinise\", \"born\": 1955}"
+    + "]");
+document_relations_3: |-
+  client.index("movies").addDocuments("["
+    + "{\"id\": 1, \"title\": \"Forrest Gump\", \"actors\": [1, 2, 3]},"
+    + "{\"id\": 2, \"title\": \"Cast Away\", \"actors\": [1]}"
+    + "]");
+document_relations_4: |-
+  client.index("movies").search("forrest");
+update_experimental_features_edit_documents_by_function_1: |-
+  client.experimentalFeatures(Map.of("editDocumentsByFunction", true));
+export_data_1: |-
+  ExportRequest request = ExportRequest.builder()
+    .url("https://destination-instance.example.com")
+    .apiKey("destination-api-key")
+    .build();
+  client.export(request);
+import_large_datasets_1: |-
+  Settings settings = new Settings();
+  settings.setSearchableAttributes(new String[] {"title", "description"});
+  settings.setFilterableAttributes(new String[] {"category", "price"});
+  settings.setSortableAttributes(new String[] {"price", "created_at"});
+  client.index("products").updateSettings(settings);
+update_experimental_features_tasks_streaming_route_1: |-
+  client.experimentalFeatures(Map.of("tasksStreamingRoute", true));
+monitor_tasks_custom_metadata_1: |-
+  client.index("movies").addDocuments("["
+    + "{\"id\": 1, \"title\": \"Movie One\"},"
+    + "{\"id\": 2, \"title\": \"Movie Two\"}"
+    + "]", null, null, "batch-2026-03-daily-update");
+build_faceted_navigation_1: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("classic")
+    .filter(new String[] {"genres = Classics"})
+    .facets(new String[] {"genres", "language", "rating"})
+    .build();
+  client.index("books").search(searchRequest);
+build_faceted_navigation_2: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("classic")
+    .filter(new String[] {"genres = Classics AND language = English AND rating >= 4"})
+    .facets(new String[] {"genres", "language", "rating"})
+    .build();
+  client.index("books").search(searchRequest);
+combine_filters_and_sort_1: |-
+  Settings settings = new Settings();
+  settings.setFilterableAttributes(new String[] {"genres", "release_date"});
+  settings.setSortableAttributes(new String[] {"rating", "release_date"});
+  client.index("movies").updateSettings(settings);
+combine_filters_and_sort_2: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("")
+    .filter(new String[] {"genres = Action"})
+    .sort(new String[] {"rating:desc"})
+    .build();
+  client.index("movies").search(searchRequest);
+combine_filters_and_sort_3: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("hero")
+    .filter(new String[] {"genres = Action AND rating > 7.0"})
+    .sort(new String[] {"release_date:desc"})
+    .build();
+  client.index("movies").search(searchRequest);
+combine_filters_and_sort_4: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("pizza")
+    .filter(new String[] {"_geoRadius(45.472735, 9.184019, 2000)"})
+    .sort(new String[] {"rating:desc"})
+    .build();
+  client.index("restaurants").search(searchRequest);
+combine_filters_and_sort_5: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("")
+    .filter(new String[] {"genres = Action"})
+    .sort(new String[] {"rating:desc", "release_date:desc"})
+    .build();
+  client.index("movies").search(searchRequest);
+configure_granular_filters_1: |-
+  FilterableAttributesFilter equalityOnly = new FilterableAttributesFilter();
+  equalityOnly.setEquality(true);
+  equalityOnly.setComparison(false);
+
+  FilterableAttributesFeatures genreFeatures = new FilterableAttributesFeatures();
+  genreFeatures.setFacetSearch(true);
+  genreFeatures.setFilter(equalityOnly);
+
+  FilterableAttributesConfig genre = new FilterableAttributesConfig();
+  genre.setAttributePatterns(new String[] {"genre", "artist"});
+  genre.setFeatures(genreFeatures);
+
+  FilterableAttributesFilter equalityAndComparison = new FilterableAttributesFilter();
+  equalityAndComparison.setEquality(true);
+  equalityAndComparison.setComparison(true);
+
+  FilterableAttributesFeatures priceFeatures = new FilterableAttributesFeatures();
+  priceFeatures.setFacetSearch(false);
+  priceFeatures.setFilter(equalityAndComparison);
+
+  FilterableAttributesConfig price = new FilterableAttributesConfig();
+  price.setAttributePatterns(new String[] {"price", "rating"});
+  price.setFeatures(priceFeatures);
+
+  client.index("products").updateGranularFilterableAttributesSettings(
+    new FilterableAttributesConfig[] {genre, price});
+handle_large_facet_cardinality_1: |-
+  Faceting newFaceting = new Faceting();
+  newFaceting.setMaxValuesPerFacet(200);
+  client.index("products").updateFacetingSettings(newFaceting);
+handle_large_facet_cardinality_2: |-
+  FacetSearchRequest fsr = FacetSearchRequest.builder().facetName("brand").facetQuery("ni").build();
+  client.index("products").facetSearch(fsr);
+handle_large_facet_cardinality_3: |-
+  FacetSearchRequest fsr = FacetSearchRequest.builder().facetName("brand").facetQuery("ni").q("running shoes").build();
+  client.index("products").facetSearch(fsr);
+handle_large_facet_cardinality_4: |-
+  FacetSearchRequest fsr = FacetSearchRequest.builder()
+    .facetName("brand")
+    .facetQuery("ni")
+    .q("running shoes")
+    .filter(new String[] {"price < 200"})
+    .build();
+  client.index("products").facetSearch(fsr);
+handle_large_facet_cardinality_5: |-
+  Faceting newFaceting = new Faceting();
+  HashMap<String, FacetSortValue> facetSortValues = new HashMap<>();
+  facetSortValues.put("brand", FacetSortValue.COUNT);
+  newFaceting.setSortFacetValuesBy(facetSortValues);
+  client.index("products").updateFacetingSettings(newFaceting);
+search_and_filter_together_1: |-
+  Settings settings = new Settings();
+  settings.setFilterableAttributes(new String[] {"category", "brand", "price"});
+  settings.setSortableAttributes(new String[] {"price"});
+  client.index("products").updateSettings(settings);
+federated_search_add_documents_1: |-
+  String profilesJson = Files.readString(Path.of("crm-profiles.json"));
+  client.index("profiles").addDocuments(profilesJson);
+federated_search_filterable_attributes_1: |-
+  client.index("profiles").updateFilterableAttributesSettings(new String[] {"client_name"});
+boost_results_across_indexes_1: |-
+  MultiSearchRequest multiSearchRequest = new MultiSearchRequest();
+  multiSearchRequest.addQuery(new IndexSearchRequest("products")
+    .setQuery("wireless headphones")
+    .setFederationOptions(new FederationOptions().setWeight(1.5)));
+  multiSearchRequest.addQuery(new IndexSearchRequest("blog_posts")
+    .setQuery("wireless headphones")
+    .setFederationOptions(new FederationOptions().setWeight(0.8)));
+
+  client.multiSearch(multiSearchRequest, new MultiSearchFederation());
+build_unified_search_bar_1: |-
+  MultiSearchRequest multiSearchRequest = new MultiSearchRequest();
+  multiSearchRequest.addQuery(new IndexSearchRequest("products")
+    .setQuery("running shoes")
+    .setLimit(4)
+    .setAttributesToRetrieve(new String[] {"id", "name", "price", "image_url"}));
+  multiSearchRequest.addQuery(new IndexSearchRequest("articles")
+    .setQuery("running shoes")
+    .setLimit(3)
+    .setAttributesToRetrieve(new String[] {"id", "title", "excerpt"}));
+  multiSearchRequest.addQuery(new IndexSearchRequest("users")
+    .setQuery("running shoes")
+    .setLimit(2)
+    .setAttributesToRetrieve(new String[] {"id", "username", "avatar_url"}));
+
+  client.multiSearch(multiSearchRequest);
+build_unified_search_bar_2: |-
+  MultiSearchRequest multiSearchRequest = new MultiSearchRequest();
+  multiSearchRequest.addQuery(new IndexSearchRequest("products")
+    .setQuery("running shoes")
+    .setFederationOptions(new FederationOptions().setWeight(1.2)));
+  multiSearchRequest.addQuery(new IndexSearchRequest("articles").setQuery("running shoes"));
+  multiSearchRequest.addQuery(new IndexSearchRequest("users").setQuery("running shoes"));
+
+  client.multiSearch(multiSearchRequest, new MultiSearchFederation());
+search_with_different_filters_1: |-
+  MultiSearchRequest multiSearchRequest = new MultiSearchRequest();
+  multiSearchRequest.addQuery(new IndexSearchRequest("products")
+    .setQuery("keyboard")
+    .setFilter(new String[] {"category = electronics AND in_stock = true"})
+    .setSort(new String[] {"price:asc"})
+    .setLimit(5));
+  multiSearchRequest.addQuery(new IndexSearchRequest("articles")
+    .setQuery("keyboard")
+    .setFilter(new String[] {"published_at > 1704067200"})
+    .setLimit(3));
+  multiSearchRequest.addQuery(new IndexSearchRequest("users")
+    .setQuery("keyboard")
+    .setLimit(3));
+
+  client.multiSearch(multiSearchRequest);
+search_with_different_filters_2: |-
+  MultiSearchRequest multiSearchRequest = new MultiSearchRequest();
+  multiSearchRequest.addQuery(new IndexSearchRequest("products")
+    .setQuery("keyboard")
+    .setFilter(new String[] {"category = electronics"}));
+  multiSearchRequest.addQuery(new IndexSearchRequest("articles")
+    .setQuery("keyboard")
+    .setFilter(new String[] {"published_at > 1704067200"}));
+
+  client.multiSearch(multiSearchRequest, new MultiSearchFederation());
+filter_by_geo_bounding_box_1: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .filter(new String[] {"_geoBoundingBox([45.494181, 9.214024], [45.449484, 9.179175]) AND type = pizza"})
+    .build();
+  client.index("restaurants").search(searchRequest);
+filter_by_geo_polygon_1: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .filter(new String[] {"_geoPolygon([45.490, 9.170], [45.490, 9.210], [45.450, 9.190])"})
+    .build();
+  client.index("restaurants").search(searchRequest);
+filter_by_geo_polygon_2: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .filter(new String[] {"_geoPolygon([45.495, 9.175], [45.495, 9.205], [45.475, 9.215], [45.450, 9.195], [45.460, 9.165])"})
+    .build();
+  client.index("restaurants").search(searchRequest);
+filter_by_geo_polygon_3: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .filter(new String[] {"_geoPolygon([45.490, 9.170], [45.490, 9.210], [45.450, 9.190]) AND type = pizza"})
+    .build();
+  client.index("restaurants").search(searchRequest);
+filter_by_geo_polygon_4: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .filter(new String[] {"_geoPolygon([45.490, 9.170], [45.490, 9.210], [45.450, 9.190]) AND _geoRadius(45.472735, 9.184019, 1000)"})
+    .build();
+  client.index("restaurants").search(searchRequest);
+sort_by_geo_point_1: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .filter(new String[] {"_geoRadius(45.472735, 9.184019, 5000)"})
+    .sort(new String[] {"_geoPoint(45.472735, 9.184019):asc"})
+    .build();
+  client.index("restaurants").search(searchRequest);
+use_geojson_format_1: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .filter(new String[] {"_geoRadius(45.4700, 9.1880, 1000)"})
+    .build();
+  client.index("neighborhoods").search(searchRequest);
+binary_quantization_1: |-
+  Map<String, Embedder> embedders = new HashMap<>();
+  embedders.put("default", Embedder.builder().binaryQuantized(true).build());
+  client.index("products").updateEmbeddersSettings(embedders);
+binary_quantization_2: |-
+  Map<String, Embedder> embedders = new HashMap<>();
+  embedders.put("default", Embedder.builder()
+    .source(EmbedderSource.OPEN_AI)
+    .apiKey("OPEN_AI_API_KEY")
+    .model("text-embedding-3-large")
+    .binaryQuantized(true)
+    .build());
+  client.index("products").updateEmbeddersSettings(embedders);
+update_experimental_features_composite_embedders_1: |-
+  client.experimentalFeatures(Map.of("compositeEmbedders", true));
+composite_embedders_2: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("feel-good adventure movie")
+    .hybrid(Hybrid.builder().semanticRatio(0.7).embedder("hybrid").build())
+    .build();
+  client.index("movies").search(searchRequest);
+configure_cohere_embedder_1: |-
+  HashMap<String, Embedder> embedders = new HashMap<>();
+  embedders.put("my-cohere", Embedder.builder()
+    .source(EmbedderSource.REST)
+    .url("https://api.cohere.com/v1/embed")
+    .apiKey("COHERE_API_KEY")
+    .dimensions(1024)
+    .documentTemplate("A product named '{{doc.name}}' described as '{{doc.description}}'")
+    .request(Map.of(
+      "model", "embed-english-v3.0",
+      "texts", List.of("{{text}}", "{{..}}"),
+      "input_type", "search_document"))
+    .response(Map.of("embeddings", List.of("{{embedding}}", "{{..}}")))
+    .build());
+  Settings settings = new Settings();
+  settings.setEmbedders(embedders);
+  client.index("INDEX_NAME").updateSettings(settings);
+configure_huggingface_embedder_1: |-
+  HashMap<String, Embedder> embedders = new HashMap<>();
+  embedders.put("my-hf", Embedder.builder()
+    .source(EmbedderSource.HUGGING_FACE)
+    .model("BAAI/bge-base-en-v1.5")
+    .documentTemplate("A product named '{{doc.name}}' described as '{{doc.description}}'")
+    .build());
+  Settings settings = new Settings();
+  settings.setEmbedders(embedders);
+  client.index("INDEX_NAME").updateSettings(settings);
+configure_openai_embedder_1: |-
+  HashMap<String, Embedder> embedders = new HashMap<>();
+  embedders.put("my-openai", Embedder.builder()
+    .source(EmbedderSource.OPEN_AI)
+    .model("text-embedding-3-small")
+    .apiKey("OPEN_AI_API_KEY")
+    .documentTemplate("A product named '{{doc.name}}' described as '{{doc.description}}'")
+    .build());
+  Settings settings = new Settings();
+  settings.setEmbedders(embedders);
+  client.index("INDEX_NAME").updateSettings(settings);
+cloudflare_embedder_1: |-
+  HashMap<String, Embedder> embedders = new HashMap<>();
+  embedders.put("cloudflare", Embedder.builder()
+    .source(EmbedderSource.REST)
+    .apiKey("<CLOUDFLARE_API_KEY>")
+    .dimensions(384)
+    .documentTemplate("A product named '{{doc.name}}': {{doc.description}}")
+    .url("https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/run/@cf/baai/bge-small-en-v1.5")
+    .request(Map.of("text", List.of("{{text}}", "{{..}}")))
+    .response(Map.of("result", Map.of("data", List.of("{{embedding}}", "{{..}}"))))
+    .build());
+  Settings settings = new Settings();
+  settings.setEmbedders(embedders);
+  client.index("INDEX_NAME").updateSettings(settings);
+jina_embedder_1: |-
+  HashMap<String, Embedder> embedders = new HashMap<>();
+  embedders.put("jina", Embedder.builder()
+    .source(EmbedderSource.REST)
+    .apiKey("<JINA_API_KEY>")
+    .dimensions(1024)
+    .documentTemplate("A product named '{{doc.name}}': {{doc.description}}")
+    .url("https://api.jina.ai/v1/embeddings")
+    .request(Map.of(
+      "model", "jina-embeddings-v5-text-small",
+      "input", List.of("{{text}}", "{{..}}")))
+    .response(Map.of("data", List.of(Map.of("embedding", "{{embedding}}"), "{{..}}")))
+    .build());
+  Settings settings = new Settings();
+  settings.setEmbedders(embedders);
+  client.index("INDEX_NAME").updateSettings(settings);
+voyage_embedder_1: |-
+  HashMap<String, Embedder> embedders = new HashMap<>();
+  embedders.put("voyage", Embedder.builder()
+    .source(EmbedderSource.REST)
+    .apiKey("<VOYAGE_API_KEY>")
+    .documentTemplate("A product named '{{doc.name}}': {{doc.description}}")
+    .url("https://api.voyageai.com/v1/embeddings")
+    .request(Map.of(
+      "model", "voyage-4-lite",
+      "input", List.of("{{text}}", "{{..}}")))
+    .response(Map.of("data", List.of(Map.of("embedding", "{{embedding}}"), "{{..}}")))
+    .build());
+  Settings settings = new Settings();
+  settings.setEmbedders(embedders);
+  client.index("INDEX_NAME").updateSettings(settings);
+recommendations_1: |-
+  Map<String, Embedder> embedders = new HashMap<>();
+  embedders.put("movies-text", Embedder.builder()
+    .source(EmbedderSource.OPEN_AI)
+    .apiKey("OPENAI_API_KEY")
+    .model("text-embedding-3-small")
+    .documentTemplate("A movie titled {{doc.title}} whose plot is: {{doc.overview}}")
+    .build());
+  client.index("movies").updateEmbeddersSettings(embedders);
+recommendations_2: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("batman")
+    .hybrid(Hybrid.builder().semanticRatio(0.5).embedder("movies-text").build())
+    .build();
+  client.index("movies").search(searchRequest);
+recommendations_3: |-
+  SimilarDocumentRequest query = new SimilarDocumentRequest()
+    .setId("192")
+    .setEmbedder("movies-text");
+  client.index("movies").searchSimilarDocuments(query);
+manage_api_keys_1: |-
+  Key keyInfo = new Key();
+  keyInfo.setDescription("Search-only key for products index");
+  keyInfo.setActions(new String[] {"search"});
+  keyInfo.setIndexes(new String[] {"products"});
+  keyInfo.setExpiresAt(Date.from(Instant.parse("2030-12-31T00:00:00Z")));
+
+  client.createKey(keyInfo);
+manage_api_keys_2: |-
+  Key keyInfo = new Key();
+  keyInfo.setDescription("Documents admin for products and reviews");
+  keyInfo.setActions(new String[] {"documents.add", "documents.get", "documents.delete"});
+  keyInfo.setIndexes(new String[] {"products", "reviews"});
+  keyInfo.setExpiresAt(null);
+
+  client.createKey(keyInfo);
+manage_api_keys_3: |-
+  Key keyInfo = new Key();
+  keyInfo.setDescription("Rotating search key - Q1 2030");
+  keyInfo.setActions(new String[] {"search"});
+  keyInfo.setIndexes(new String[] {"*"});
+  keyInfo.setExpiresAt(Date.from(Instant.parse("2030-04-01T00:00:00Z")));
+
+  client.createKey(keyInfo);
+update_experimental_features_chat_completions_1: |-
+  client.experimentalFeatures(Map.of("chatCompletions", true));
+multiple_embedders_3: |-
+  SearchRequest searchRequest = SearchRequest.builder()
+    .q("comfortable running shoes")
+    .hybrid(Hybrid.builder().embedder("text").semanticRatio(0.5).build())
+    .build();
+  client.index("products").search(searchRequest);
+search_with_different_filters_3: |-
+  Settings settings = new Settings();
+  settings.setFilterableAttributes(new String[] {"category", "price", "in_stock"});
+  settings.setSortableAttributes(new String[] {"price"});
+  client.index("products").updateSettings(settings);
+search_with_different_filters_4: |-
+  Settings settings = new Settings();
+  settings.setFilterableAttributes(new String[] {"published_at", "topic"});
+  client.index("articles").updateSettings(settings);
+good_practices_settings_1: |-
+  Settings settings = new Settings();
+  settings.setSearchableAttributes(new String[] {"title", "overview"});
+  settings.setFilterableAttributes(new String[] {"genre", "release_year"});
+  settings.setSortableAttributes(new String[] {"release_year", "rating"});
+  client.index("movies").updateSettings(settings);
+compact_an_index_1: |-
+  client.index("movies").compact();
+delete_documents_at_scale_2: |-
+  client.index("products").deleteDocumentsByFilter("status = 'archived'");
+delete_documents_at_scale_3: |-
+  client.index("products").deleteDocuments(Arrays.asList("id1", "id2", "id3", "id4", "id5"));
+import_large_datasets_3: |-
+  TasksQuery query = new TasksQuery()
+    .setIndexUids(new String[] {"products"})
+    .setStatuses(new String[] {"enqueued", "processing"});
+  client.getTasks(query);
+meilisearch_importer_1: |-
+  client.index("products").getStats();
+meilisearch_importer_2: |-
+  client.index("products").search("test");
