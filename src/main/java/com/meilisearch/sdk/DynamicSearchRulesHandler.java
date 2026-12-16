@@ -27,10 +27,17 @@ class DynamicSearchRulesHandler {
 
     TaskInfo updateDynamicSearchRule(String uid, DynamicSearchRule dynamicSearchRule)
             throws MeilisearchException {
+        // The uid is in the path, and the engine rejects read-only fields (uid, lastUpdatedAt).
+        DynamicSearchRule body =
+                new DynamicSearchRule(
+                        null,
+                        dynamicSearchRule.getDescription(),
+                        dynamicSearchRule.getPrecedence(),
+                        dynamicSearchRule.getActive(),
+                        dynamicSearchRule.getConditions(),
+                        dynamicSearchRule.getActions());
         return httpClient.patch(
-                dynamicSearchRulesPath().addSubroute(uid).getURL(),
-                dynamicSearchRule,
-                TaskInfo.class);
+                dynamicSearchRulesPath().addSubroute(uid).getURL(), body, TaskInfo.class);
     }
 
     TaskInfo deleteDynamicSearchRule(String uid) throws MeilisearchException {
