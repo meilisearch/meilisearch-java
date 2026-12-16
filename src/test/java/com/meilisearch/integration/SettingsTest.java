@@ -99,7 +99,7 @@ public class SettingsTest extends AbstractIT {
         Index index = createIndex("getSettings");
         Settings settings = index.getSettings();
 
-        assertThat(settings.getRankingRules(), is(arrayWithSize(6)));
+        assertThat(settings.getRankingRules(), is(arrayWithSize(7)));
     }
 
     @Test
@@ -209,7 +209,7 @@ public class SettingsTest extends AbstractIT {
         Settings newSettingsSynonyms = index.getSettings();
 
         assertThat(newSettingsDisplayedAttr.getDisplayedAttributes(), is(arrayWithSize(4)));
-        assertThat(newSettingsDisplayedAttr.getRankingRules(), is(arrayWithSize(6)));
+        assertThat(newSettingsDisplayedAttr.getRankingRules(), is(arrayWithSize(7)));
         assertThat(newSettingsDisplayedAttr.getSynonyms(), is(anEmptyMap()));
         assertThat(newSettingsRankingRules.getDisplayedAttributes(), is(arrayWithSize(4)));
         assertThat(newSettingsRankingRules.getRankingRules(), is(arrayWithSize(8)));
