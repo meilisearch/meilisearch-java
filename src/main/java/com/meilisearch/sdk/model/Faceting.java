@@ -7,7 +7,7 @@ import lombok.Setter;
 @Setter
 @Getter
 public class Faceting {
-    protected int maxValuesPerFacet;
+    protected Integer maxValuesPerFacet;
     protected HashMap<String, FacetSortValue> sortFacetValuesBy;
 
     public Faceting() {}

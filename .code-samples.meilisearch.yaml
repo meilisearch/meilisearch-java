@@ -676,10 +676,8 @@ patch_dynamic_search_rule_1: |-
       "query", Map.of("isEmpty", true),
       "time", Map.of("start", "2025-11-28T00:00:00Z", "end", "2025-11-28T23:59:59Z"));
 
-  List<Map<String, Object>> actions = List.of(
-      Map.of(
-          "selector", Map.of("indexUid", "products", "id", "123"),
-          "action", Map.of("type", "pin", "position", 1)));
+  Map<String, Object> actions = Map.of(
+      "pin", List.of(Map.of("indexUid", "products", "id", "123", "position", 1)));
 
   DynamicSearchRule rule = new DynamicSearchRule(
       "black-friday", "Black Friday 2025 rules", 10, true, conditions, actions);

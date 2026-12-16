@@ -1315,6 +1315,25 @@ public class SettingsTest extends AbstractIT {
     }
 
     @Test
+    @DisplayName("Test update faceting settings with only sortFacetValuesBy")
+    public void testUpdateFacetingSettingsWithOnlySortFacetValuesBy() throws Exception {
+        Index index = createIndex("testUpdateFacetingSettingsWithOnlySortFacetValuesBy");
+        Faceting maxValuesFaceting = new Faceting();
+        maxValuesFaceting.setMaxValuesPerFacet(200);
+        index.waitForTask(index.updateFacetingSettings(maxValuesFaceting).getTaskUid());
+
+        Faceting sortFaceting = new Faceting();
+        HashMap<String, FacetSortValue> facetSortValues = new HashMap<>();
+        facetSortValues.put("*", FacetSortValue.COUNT);
+        sortFaceting.setSortFacetValuesBy(facetSortValues);
+        index.waitForTask(index.updateFacetingSettings(sortFaceting).getTaskUid());
+        Faceting updatedFaceting = index.getFacetingSettings();
+
+        assertThat(updatedFaceting.getMaxValuesPerFacet(), is(equalTo(200)));
+        assertThat(updatedFaceting.getSortFacetValuesBy().get("*"), is(FacetSortValue.COUNT));
+    }
+
+    @Test
     @DisplayName("Test reset faceting settings")
     public void testResetFacetingSettings() throws Exception {
         Index index = createIndex("testResetFacetingSettings");

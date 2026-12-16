@@ -480,8 +480,17 @@ public class Client {
                 "/multi-search", search, Results.class, MultiSearchResult.class);
     }
 
-    public void experimentalFeatures(Map<String, Boolean> features) {
-        this.config.httpClient.patch("/experimental-features", features, Void.class);
+    /**
+     * Updates the experimental features
+     *
+     * @param features Map of the experimental features to update, with their new status
+     * @return Map of all experimental features with their status after the update
+     * @throws MeilisearchException if an error occurs
+     */
+    @SuppressWarnings("unchecked")
+    public Map<String, Boolean> experimentalFeatures(Map<String, Boolean> features)
+            throws MeilisearchException {
+        return this.config.httpClient.patch("/experimental-features", features, Map.class);
     }
 
     /**

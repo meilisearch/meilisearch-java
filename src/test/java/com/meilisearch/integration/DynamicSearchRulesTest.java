@@ -26,7 +26,9 @@ public class DynamicSearchRulesTest extends AbstractIT {
     @BeforeEach
     public void initialize() throws MeilisearchException {
         this.setUp();
-        client.experimentalFeatures(Collections.singletonMap("dynamicSearchRules", true));
+        Map<String, Boolean> features =
+                client.experimentalFeatures(Collections.singletonMap("dynamicSearchRules", true));
+        assertThat(features.get("dynamicSearchRules"), equalTo(true));
     }
 
     @AfterAll
@@ -35,13 +37,27 @@ public class DynamicSearchRulesTest extends AbstractIT {
     }
 
     private DynamicSearchRule buildTestRule(String uid) {
-        Map<String, Object> queryCondition = Map.of("query", Map.of("isEmpty", true));
-        Map<String, Object> action =
+        Map<String, Object> conditions =
                 Map.of(
-                        "selector", Map.of("indexUid", "products"),
-                        "action", Map.of("type", "pin", "position", 1));
+                        "query",
+                        Map.of("words", "shoe"),
+                        "time",
+                        Map.of("start", "2026-01-01T00:00:00Z", "end", "2027-01-01T00:00:00Z"));
+        Map<String, Object> actions =
+                Map.of(
+                        "pin",
+                        List.of(Map.of("indexUid", "products", "id", "1", "position", 0)),
+                        "scale",
+                        List.of(
+                                Map.of(
+                                        "indexUid",
+                                        "products",
+                                        "filter",
+                                        "color = red",
+                                        "weight",
+                                        2.5)));
 
-        return new DynamicSearchRule(uid, "Test rule", 5, true, queryCondition, List.of(action));
+        return new DynamicSearchRule(uid, "Test rule", 5, true, conditions, actions);
     }
 
     private Map<String, Object> buildFilterCondition(String color) {
@@ -59,8 +75,41 @@ public class DynamicSearchRulesTest extends AbstractIT {
         assertThat(fetched.getUid(), equalTo("test-rule"));
         assertThat(fetched.getDescription(), equalTo("Test rule"));
         assertThat(fetched.getPrecedence(), equalTo(5));
-        assertThat(fetched.isActive(), equalTo(true));
+        assertThat(fetched.getActive(), equalTo(true));
         assertThat(fetched.getLastUpdatedAt(), notNullValue());
+
+        JSONObject conditions =
+                new JSONObject(new GsonJsonHandler().encode(fetched.getConditions()));
+        assertThat(conditions.getJSONObject("query").getString("words"), equalTo("shoe"));
+        assertThat(
+                conditions.getJSONObject("time").getString("end"), equalTo("2027-01-01T00:00:00Z"));
+
+        JSONObject actions = new JSONObject(new GsonJsonHandler().encode(fetched.getActions()));
+        JSONObject pin = actions.getJSONArray("pin").getJSONObject(0);
+        assertThat(pin.getString("indexUid"), equalTo("products"));
+        assertThat(pin.getString("id"), equalTo("1"));
+        assertThat(pin.getInt("position"), equalTo(0));
+        JSONObject scale = actions.getJSONArray("scale").getJSONObject(0);
+        assertThat(scale.getString("filter"), equalTo("color = red"));
+        assertThat(scale.getDouble("weight"), equalTo(2.5));
+    }
+
+    @Test
+    public void testPartialUpdateDynamicSearchRule() throws MeilisearchException {
+        TaskInfo createTask =
+                client.updateDynamicSearchRule("test-partial", buildTestRule("test-partial"));
+        client.waitForTask(createTask.getTaskUid());
+
+        DynamicSearchRule patch = new DynamicSearchRule();
+        patch.setActive(false);
+        TaskInfo updateTask = client.updateDynamicSearchRule("test-partial", patch);
+        client.waitForTask(updateTask.getTaskUid());
+
+        DynamicSearchRule updated = client.getDynamicSearchRule("test-partial");
+        assertThat(updated.getActive(), equalTo(false));
+        assertThat(updated.getDescription(), equalTo("Test rule"));
+        assertThat(updated.getPrecedence(), equalTo(5));
+        assertThat(updated.getActions(), notNullValue());
     }
 
     @Test
@@ -121,6 +170,17 @@ public class DynamicSearchRulesTest extends AbstractIT {
 
         assertThat(results.getResults().length >= 2, equalTo(true));
         assertThat(results.getResults()[0].getLastUpdatedAt(), notNullValue());
+        assertThat(results.getResults()[0].getActions(), notNullValue());
+
+        Results<DynamicSearchRule> page =
+                client.listDynamicSearchRules(
+                        new DynamicSearchRulesQuery()
+                                .setOffset(1)
+                                .setLimit(1)
+                                .setFilter(Map.of("active", true)));
+        assertThat(page.getResults().length, equalTo(1));
+        assertThat(page.getOffset(), equalTo(1));
+        assertThat(page.getLimit(), equalTo(1));
     }
 
     @Test
