@@ -16,7 +16,7 @@ plugins {
 }
 
 group = 'com.meilisearch.sdk'
-version = '0.22.1'
+version = '0.22.2'
 
 base {
 	archivesName.set('meilisearch-java')
@@ -109,6 +109,11 @@ jacocoTestReport {
 }
 
 tasks.register('integrationTest', Test) {
+	// Gradle 9 does not configure custom Test tasks: without these, the task is NO-SOURCE.
+	testClassesDirs = sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath
+	// The Meilisearch server is not a task input: always rerun.
+	outputs.upToDateWhen { false }
 	useJUnitPlatform {
 		includeTags 'integration'
 	}

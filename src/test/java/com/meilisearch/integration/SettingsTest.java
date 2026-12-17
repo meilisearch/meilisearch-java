@@ -99,7 +99,7 @@ public class SettingsTest extends AbstractIT {
         Index index = createIndex("getSettings");
         Settings settings = index.getSettings();
 
-        assertThat(settings.getRankingRules(), is(arrayWithSize(6)));
+        assertThat(settings.getRankingRules(), is(arrayWithSize(7)));
     }
 
     @Test
@@ -209,7 +209,7 @@ public class SettingsTest extends AbstractIT {
         Settings newSettingsSynonyms = index.getSettings();
 
         assertThat(newSettingsDisplayedAttr.getDisplayedAttributes(), is(arrayWithSize(4)));
-        assertThat(newSettingsDisplayedAttr.getRankingRules(), is(arrayWithSize(6)));
+        assertThat(newSettingsDisplayedAttr.getRankingRules(), is(arrayWithSize(7)));
         assertThat(newSettingsDisplayedAttr.getSynonyms(), is(anEmptyMap()));
         assertThat(newSettingsRankingRules.getDisplayedAttributes(), is(arrayWithSize(4)));
         assertThat(newSettingsRankingRules.getRankingRules(), is(arrayWithSize(8)));
@@ -1311,6 +1311,25 @@ public class SettingsTest extends AbstractIT {
 
         assertThat(updatedFaceting.getMaxValuesPerFacet(), is(equalTo(200)));
         assertThat(updatedFaceting.getSortFacetValuesBy(), instanceOf(HashMap.class));
+        assertThat(updatedFaceting.getSortFacetValuesBy().get("*"), is(FacetSortValue.COUNT));
+    }
+
+    @Test
+    @DisplayName("Test update faceting settings with only sortFacetValuesBy")
+    public void testUpdateFacetingSettingsWithOnlySortFacetValuesBy() throws Exception {
+        Index index = createIndex("testUpdateFacetingSettingsWithOnlySortFacetValuesBy");
+        Faceting maxValuesFaceting = new Faceting();
+        maxValuesFaceting.setMaxValuesPerFacet(200);
+        index.waitForTask(index.updateFacetingSettings(maxValuesFaceting).getTaskUid());
+
+        Faceting sortFaceting = new Faceting();
+        HashMap<String, FacetSortValue> facetSortValues = new HashMap<>();
+        facetSortValues.put("*", FacetSortValue.COUNT);
+        sortFaceting.setSortFacetValuesBy(facetSortValues);
+        index.waitForTask(index.updateFacetingSettings(sortFaceting).getTaskUid());
+        Faceting updatedFaceting = index.getFacetingSettings();
+
+        assertThat(updatedFaceting.getMaxValuesPerFacet(), is(equalTo(200)));
         assertThat(updatedFaceting.getSortFacetValuesBy().get("*"), is(FacetSortValue.COUNT));
     }
 
