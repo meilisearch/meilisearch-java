@@ -23,8 +23,7 @@ public class StatsQuery {
         URLBuilder urlb =
                 new URLBuilder()
                         .addParameter(
-                                "showInternalDatabaseSizes",
-                                this.getShowInternalDatabaseSizes());
+                                "showInternalDatabaseSizes", this.getShowInternalDatabaseSizes());
         if (this.getSizeFormat() != null && !this.getSizeFormat().isEmpty()) {
             urlb.addParameter("sizeFormat", this.getSizeFormat());
         }

@@ -142,9 +142,7 @@ class StatsTest {
 
         StatsWithSizeFormat stats = client.getStats(query);
 
-        assertThat(
-                server.takeRequest().getPath(),
-                is("//stats?showInternalDatabaseSizes=true"));
+        assertThat(server.takeRequest().getPath(), is("//stats?showInternalDatabaseSizes=true"));
         assertThat(stats.getDatabaseSize(), is(1200.0));
         assertThat(stats.getUsedDatabaseSize(), is(1000.0));
         assertThat(stats.getIndexes().get("movies").getRawDocumentDbSize(), is(100.0));
@@ -192,8 +190,7 @@ class StatsTest {
 
     @Test
     void statsQuerySerializesParameters() {
-        StatsQuery query =
-                new StatsQuery().setShowInternalDatabaseSizes(true).setSizeFormat("raw");
+        StatsQuery query = new StatsQuery().setShowInternalDatabaseSizes(true).setSizeFormat("raw");
 
         assertThat(query.toQuery(), is("?showInternalDatabaseSizes=true&sizeFormat=raw"));
         assertThat(new StatsQuery().toQuery(), is(""));

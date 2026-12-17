@@ -4,8 +4,8 @@ import java.util.Map;
 import lombok.Getter;
 
 /**
- * Stats data structure of a Meilisearch Index when database sizes may be raw bytes or human-readable
- * strings.
+ * Stats data structure of a Meilisearch Index when database sizes may be raw bytes or
+ * human-readable strings.
  *
  * @see <a href="https://www.meilisearch.com/docs/reference/api/indexes/get-stats-of-index">API
  *     specification</a>
