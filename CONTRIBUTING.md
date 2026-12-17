@@ -24,7 +24,7 @@ What we expect:
 
 1. **You're familiar with [GitHub](https://github.com) and the [Pull Request](https://help.github.com/en/github/collaborating-with-issues-and-pull-requests/about-pull-requests)(PR) workflow.**
 2. **You've read the Meilisearch [documentation](https://www.meilisearch.com/docs) and the [README](/README.md).**
-3. **You know about the [Meilisearch community](https://discord.com/invite/meilisearch). Please use this for help.**
+3. **You know about the [Meilisearch community](https://discord.meilisearch.com). Please use this for help.**
 
 ## How to Contribute
 
@@ -44,7 +44,7 @@ You can set up your local environment natively or using `docker`, check out the 
 
 Example of running all the checks with docker:
 ```bash
-docker-compose run --rm package bash -c "./gradlew build && ./gradlew build integrationTest"
+docker compose run --rm package bash -c "./gradlew build && ./gradlew build integrationTest"
 ```
 
 To install dependencies:

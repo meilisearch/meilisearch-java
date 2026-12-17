@@ -21,6 +21,7 @@ public class Client {
     private KeysHandler keysHandler;
     private JsonHandler jsonHandler;
     private WebHooksHandler webHooksHandler;
+    private DynamicSearchRulesHandler dynamicSearchRulesHandler;
 
     /**
      * Calls instance for Meilisearch client
@@ -35,6 +36,7 @@ public class Client {
         this.keysHandler = new KeysHandler(config);
         this.jsonHandler = config.jsonHandler;
         this.webHooksHandler = new WebHooksHandler(config);
+        this.dynamicSearchRulesHandler = new DynamicSearchRulesHandler(config);
     }
 
     /**
@@ -491,8 +493,29 @@ public class Client {
                 "/multi-search", search, Results.class, MultiSearchResult.class);
     }
 
-    public void experimentalFeatures(Map<String, Boolean> features) {
-        this.config.httpClient.patch("/experimental-features", features, Void.class);
+    /**
+     * Updates the experimental features
+     *
+     * @param features Map of the experimental features to update, with their new status
+     * @return Map of all experimental features with their status after the update
+     * @throws MeilisearchException if an error occurs
+     */
+    @SuppressWarnings("unchecked")
+    public Map<String, Boolean> experimentalFeatures(Map<String, Boolean> features)
+            throws MeilisearchException {
+        return this.config.httpClient.patch("/experimental-features", features, Map.class);
+    }
+
+    /**
+     * Renders a template using the experimental render-template route.
+     *
+     * @param request Render template request body
+     * @return Rendered template result
+     * @throws MeilisearchException if an error occurs
+     */
+    public RenderTemplateResult renderTemplate(RenderTemplateRequest request)
+            throws MeilisearchException {
+        return this.config.httpClient.post("/render-template", request, RenderTemplateResult.class);
     }
 
     public String generateTenantToken(String apiKeyUid, Map<String, Object> searchRules)
@@ -624,5 +647,51 @@ public class Client {
             return false;
         }
         return true;
+    }
+    /**
+     * Get a list of all dynamic search rules.
+     *
+     * @param query Query parameters for pagination and filtering (offset, limit, filter).
+     * @return Results containing a list of DynamicSearchRule instances.
+     * @throws MeilisearchException If an error occurs.
+     */
+    public Results<DynamicSearchRule> listDynamicSearchRules(DynamicSearchRulesQuery query)
+            throws MeilisearchException {
+        return this.dynamicSearchRulesHandler.listDynamicSearchRules(query);
+    }
+
+    /**
+     * Get a single dynamic search rule by its uid.
+     *
+     * @param uid Unique identifier of the dynamic search rule.
+     * @return A single DynamicSearchRule instance.
+     * @throws MeilisearchException If an error occurs.
+     */
+    public DynamicSearchRule getDynamicSearchRule(String uid) throws MeilisearchException {
+        return this.dynamicSearchRulesHandler.getDynamicSearchRule(uid);
+    }
+
+    /**
+     * Create a new dynamic search rule, or update it if a rule with the given uid already exists.
+     *
+     * @param uid Unique identifier of the dynamic search rule.
+     * @param dynamicSearchRule Request body containing the rule configuration.
+     * @return TaskInfo instance for the enqueued upsert operation.
+     * @throws MeilisearchException If an error occurs.
+     */
+    public TaskInfo updateDynamicSearchRule(String uid, DynamicSearchRule dynamicSearchRule)
+            throws MeilisearchException {
+        return this.dynamicSearchRulesHandler.updateDynamicSearchRule(uid, dynamicSearchRule);
+    }
+
+    /**
+     * Delete a dynamic search rule.
+     *
+     * @param uid Unique identifier of the dynamic search rule.
+     * @return TaskInfo instance for the enqueued delete operation.
+     * @throws MeilisearchException If an error occurs.
+     */
+    public TaskInfo deleteDynamicSearchRule(String uid) throws MeilisearchException {
+        return this.dynamicSearchRulesHandler.deleteDynamicSearchRule(uid);
     }
 }

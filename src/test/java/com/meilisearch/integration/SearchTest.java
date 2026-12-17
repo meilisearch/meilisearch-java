@@ -1,15 +1,7 @@
 package com.meilisearch.integration;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.arrayWithSize;
-import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.greaterThanOrEqualTo;
-import static org.hamcrest.Matchers.hasLength;
-import static org.hamcrest.Matchers.hasSize;
-import static org.hamcrest.Matchers.instanceOf;
-import static org.hamcrest.Matchers.is;
-import static org.hamcrest.Matchers.not;
-import static org.hamcrest.Matchers.nullValue;
+import static org.hamcrest.Matchers.*;
 
 import com.meilisearch.integration.classes.AbstractIT;
 import com.meilisearch.integration.classes.TestData;
@@ -381,7 +373,9 @@ public class SearchTest extends AbstractIT {
         assertThat(resGson.hits[0].getRankingScoreDetails().get("typo"), is(not(nullValue())));
         assertThat(resGson.hits[0].getRankingScoreDetails().get("proximity"), is(not(nullValue())));
         assertThat(resGson.hits[0].getRankingScoreDetails().get("exactness"), is(not(nullValue())));
-        assertThat(resGson.hits[0].getRankingScoreDetails().get("attribute"), is(not(nullValue())));
+        assertThat(
+                resGson.hits[0].getRankingScoreDetails().get("attributeRank"),
+                is(not(nullValue())));
     }
 
     /** Test search with ranking score threshold */
@@ -590,14 +584,10 @@ public class SearchTest extends AbstractIT {
         Results resGson = jsonGson.decode(index.rawSearch(searchRequest), Results.class);
 
         assertThat(resGson.hits, is(arrayWithSize(20)));
-        assertThat(resGson.hits[0].getId(), is(equalTo("38700")));
-        assertThat(resGson.hits[0].getTitle(), is(equalTo("Bad Boys for Life")));
-        assertThat(resGson.hits[2].getId(), is(equalTo("495764")));
-        assertThat(
-                resGson.hits[2].getTitle(),
-                is(
-                        equalTo(
-                                "Birds of Prey (and the Fantabulous Emancipation of One Harley Quinn)")));
+        assertThat(resGson.hits[0].getId(), is(equalTo("530915")));
+        assertThat(resGson.hits[0].getTitle(), is(equalTo("1917")));
+        assertThat(resGson.hits[2].getId(), is(equalTo("419704")));
+        assertThat(resGson.hits[2].getTitle(), is(equalTo("Ad Astra")));
     }
 
     /** Test search sort */
@@ -623,12 +613,10 @@ public class SearchTest extends AbstractIT {
         Results resGson = jsonGson.decode(index.rawSearch(searchRequest), Results.class);
 
         assertThat(resGson.hits, is(arrayWithSize(20)));
-        assertThat(resGson.hits[0].getId(), is(equalTo("38700")));
-        assertThat(resGson.hits[0].getTitle(), is(equalTo("Bad Boys for Life")));
-        assertThat(resGson.hits[1].getId(), is(equalTo("671")));
-        assertThat(
-                resGson.hits[1].getTitle(),
-                is(equalTo("Harry Potter and the Philosopher's Stone")));
+        assertThat(resGson.hits[0].getId(), is(equalTo("2")));
+        assertThat(resGson.hits[0].getTitle(), is(equalTo("Hobbit")));
+        assertThat(resGson.hits[1].getId(), is(equalTo("155")));
+        assertThat(resGson.hits[1].getTitle(), is(equalTo("The Dark Knight")));
     }
 
     /** Test search sort */
@@ -842,6 +830,7 @@ public class SearchTest extends AbstractIT {
 
         MultiSearchFederation federation = new MultiSearchFederation();
         federation.setLimit(2);
+        federation.setShowPerformanceDetails(true);
         MultiSearchResult results = client.multiSearch(search, federation);
 
         assertThat(results.getEstimatedTotalHits(), is(2));
@@ -851,6 +840,7 @@ public class SearchTest extends AbstractIT {
         for (HashMap<String, Object> record : hits) {
             assertThat(record.containsKey("_federation"), is(true));
         }
+        assertThat(results.getPerformanceDetails(), aMapWithSize(greaterThan(0)));
     }
 
     /** Test multisearch with ranking score threshold */
@@ -1106,7 +1096,10 @@ public class SearchTest extends AbstractIT {
 
         SimilarDocumentsResults results =
                 index.searchSimilarDocuments(
-                        new SimilarDocumentRequest().setId("143").setEmbedder("manual"));
+                        new SimilarDocumentRequest()
+                                .setId("143")
+                                .setEmbedder("manual")
+                                .setShowPerformanceDetails(true));
 
         ArrayList<HashMap<String, Object>> hits = results.getHits();
         assertThat(hits.size(), is(4));
@@ -1114,6 +1107,8 @@ public class SearchTest extends AbstractIT {
         assertThat(hits.get(1).get("title"), is("Captain Marvel"));
         assertThat(hits.get(2).get("title"), is("How to Train Your Dragon: The Hidden World"));
         assertThat(hits.get(3).get("title"), is("Shazam!"));
+        // Meilisearch returns an empty object for similar documents.
+        assertThat(results.getPerformanceDetails(), is(notNullValue()));
     }
 
     /** Test vector search */
@@ -1306,5 +1301,24 @@ public class SearchTest extends AbstractIT {
         @SuppressWarnings("unchecked")
         Map<String, Object> vectors = (Map<String, Object>) hitWith.get("_vectors");
         assertThat(vectors.containsKey("manual"), is(true));
+    }
+
+    @Test
+    public void testSearchWithPerformanceDetails() throws Exception {
+        String indexUid = "testSearchWithPerformanceDetails";
+        Index index = client.index(indexUid);
+
+        TestData<Movie> testData = this.getTestData(MOVIES_INDEX, Movie.class);
+        TaskInfo task = index.addDocuments(testData.getRaw());
+
+        index.waitForTask(task.getTaskUid());
+
+        SearchRequest searchRequest =
+                SearchRequest.builder().q("a").showPerformanceDetails(true).build();
+        SearchResult searchResult = (SearchResult) index.search(searchRequest);
+
+        assertThat(searchResult.getHits(), hasSize(20));
+        assertThat(searchResult.getEstimatedTotalHits(), is(equalTo(31)));
+        assertThat(searchResult.getPerformanceDetails(), aMapWithSize(greaterThan(0)));
     }
 }
