@@ -14,7 +14,6 @@ import com.meilisearch.sdk.exceptions.MeilisearchApiException;
 import com.meilisearch.sdk.exceptions.MeilisearchException;
 import com.meilisearch.sdk.model.*;
 import com.meilisearch.sdk.utils.Movie;
-import java.lang.reflect.InaccessibleObjectException;
 import java.lang.reflect.Modifier;
 import java.util.HashMap;
 import java.util.Map;
@@ -341,8 +340,7 @@ public class ClientTest extends AbstractIT {
         Gson gsonWithTransient =
                 new GsonBuilder().excludeFieldsWithModifiers(Modifier.STATIC).create();
 
-        Assertions.assertThrows(
-                InaccessibleObjectException.class, () -> gsonWithTransient.toJson(test));
+        Assertions.assertThrows(JsonIOException.class, () -> gsonWithTransient.toJson(test));
         Assertions.assertDoesNotThrow(() -> gson.toJson(test));
     }
 

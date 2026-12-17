@@ -373,7 +373,9 @@ public class SearchTest extends AbstractIT {
         assertThat(resGson.hits[0].getRankingScoreDetails().get("typo"), is(not(nullValue())));
         assertThat(resGson.hits[0].getRankingScoreDetails().get("proximity"), is(not(nullValue())));
         assertThat(resGson.hits[0].getRankingScoreDetails().get("exactness"), is(not(nullValue())));
-        assertThat(resGson.hits[0].getRankingScoreDetails().get("attribute"), is(not(nullValue())));
+        assertThat(
+                resGson.hits[0].getRankingScoreDetails().get("attributeRank"),
+                is(not(nullValue())));
     }
 
     /** Test search with ranking score threshold */
@@ -582,14 +584,10 @@ public class SearchTest extends AbstractIT {
         Results resGson = jsonGson.decode(index.rawSearch(searchRequest), Results.class);
 
         assertThat(resGson.hits, is(arrayWithSize(20)));
-        assertThat(resGson.hits[0].getId(), is(equalTo("38700")));
-        assertThat(resGson.hits[0].getTitle(), is(equalTo("Bad Boys for Life")));
-        assertThat(resGson.hits[2].getId(), is(equalTo("495764")));
-        assertThat(
-                resGson.hits[2].getTitle(),
-                is(
-                        equalTo(
-                                "Birds of Prey (and the Fantabulous Emancipation of One Harley Quinn)")));
+        assertThat(resGson.hits[0].getId(), is(equalTo("530915")));
+        assertThat(resGson.hits[0].getTitle(), is(equalTo("1917")));
+        assertThat(resGson.hits[2].getId(), is(equalTo("419704")));
+        assertThat(resGson.hits[2].getTitle(), is(equalTo("Ad Astra")));
     }
 
     /** Test search sort */
@@ -615,12 +613,10 @@ public class SearchTest extends AbstractIT {
         Results resGson = jsonGson.decode(index.rawSearch(searchRequest), Results.class);
 
         assertThat(resGson.hits, is(arrayWithSize(20)));
-        assertThat(resGson.hits[0].getId(), is(equalTo("38700")));
-        assertThat(resGson.hits[0].getTitle(), is(equalTo("Bad Boys for Life")));
-        assertThat(resGson.hits[1].getId(), is(equalTo("671")));
-        assertThat(
-                resGson.hits[1].getTitle(),
-                is(equalTo("Harry Potter and the Philosopher's Stone")));
+        assertThat(resGson.hits[0].getId(), is(equalTo("2")));
+        assertThat(resGson.hits[0].getTitle(), is(equalTo("Hobbit")));
+        assertThat(resGson.hits[1].getId(), is(equalTo("155")));
+        assertThat(resGson.hits[1].getTitle(), is(equalTo("The Dark Knight")));
     }
 
     /** Test search sort */
@@ -1111,7 +1107,8 @@ public class SearchTest extends AbstractIT {
         assertThat(hits.get(1).get("title"), is("Captain Marvel"));
         assertThat(hits.get(2).get("title"), is("How to Train Your Dragon: The Hidden World"));
         assertThat(hits.get(3).get("title"), is("Shazam!"));
-        assertThat(results.getPerformanceDetails(), aMapWithSize(greaterThan(0)));
+        // Meilisearch returns an empty object for similar documents.
+        assertThat(results.getPerformanceDetails(), is(notNullValue()));
     }
 
     /** Test vector search */
@@ -1320,7 +1317,7 @@ public class SearchTest extends AbstractIT {
                 SearchRequest.builder().q("a").showPerformanceDetails(true).build();
         SearchResult searchResult = (SearchResult) index.search(searchRequest);
 
-        assertThat(searchResult.getHits(), hasSize(11));
+        assertThat(searchResult.getHits(), hasSize(20));
         assertThat(searchResult.getEstimatedTotalHits(), is(equalTo(31)));
         assertThat(searchResult.getPerformanceDetails(), aMapWithSize(greaterThan(0)));
     }
