@@ -22,7 +22,9 @@ import com.meilisearch.sdk.model.TaskInfo;
 import com.meilisearch.sdk.utils.Movie;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.hamcrest.Matchers;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterAll;
@@ -516,6 +518,64 @@ public class DocumentsTest extends AbstractIT {
         assertThat(movies[0].getOverview(), is(nullValue()));
         assertThat(movies[0].getPoster(), is(nullValue()));
         assertThat(movies[0].getRelease_date(), is(nullValue()));
+    }
+
+    /** Test GetDocuments with sort */
+    @Test
+    void testGetDocumentsSort() throws Exception {
+        Index index = createSortableMoviesIndex("GetDocumentsSort");
+        DocumentsQuery query = new DocumentsQuery().setLimit(5);
+
+        Results<Movie> ascending =
+                index.getDocuments(query.setSort(new String[] {"release_date:asc"}), Movie.class);
+        Results<Movie> descending =
+                index.getDocuments(query.setSort(new String[] {"release_date:desc"}), Movie.class);
+
+        assertThat(
+                releaseDates(ascending),
+                is(equalTo(sortedReleaseDates(Comparator.naturalOrder()))));
+        assertThat(
+                releaseDates(descending),
+                is(equalTo(sortedReleaseDates(Comparator.reverseOrder()))));
+    }
+
+    /** Test GetRawDocuments with sort */
+    @Test
+    void testGetRawDocumentsSort() throws Exception {
+        Index index = createSortableMoviesIndex("GetRawDocumentsSort");
+        DocumentsQuery query =
+                new DocumentsQuery()
+                        .setLimit(1)
+                        .setFields(new String[] {"release_date"})
+                        .setSort(new String[] {"release_date:desc"});
+
+        String results = index.getRawDocuments(query);
+
+        String newest = sortedReleaseDates(Comparator.reverseOrder()).get(0);
+        assertThat(results.contains("[{\"release_date\":\"" + newest + "\"}]"), is(equalTo(true)));
+    }
+
+    private Index createSortableMoviesIndex(String indexUid) throws Exception {
+        Index index = client.index(indexUid);
+        index.waitForTask(
+                index.updateSortableAttributesSettings(new String[] {"release_date"}).getTaskUid());
+        TestData<Movie> testData = this.getTestData(MOVIES_INDEX, Movie.class);
+        index.waitForTask(index.addDocuments(testData.getRaw()).getTaskUid());
+        return index;
+    }
+
+    private List<String> releaseDates(Results<Movie> results) {
+        return Arrays.stream(results.getResults())
+                .map(Movie::getRelease_date)
+                .collect(Collectors.toList());
+    }
+
+    private List<String> sortedReleaseDates(Comparator<String> order) throws Exception {
+        return this.getTestData(MOVIES_INDEX, Movie.class).getData().stream()
+                .map(Movie::getRelease_date)
+                .sorted(order)
+                .limit(5)
+                .collect(Collectors.toList());
     }
 
     /** Test default GetRawDocuments */

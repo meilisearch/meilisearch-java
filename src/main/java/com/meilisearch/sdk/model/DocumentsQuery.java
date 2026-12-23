@@ -21,6 +21,7 @@ public class DocumentsQuery {
     private int limit = -1;
     private String[] fields;
     private String[] filter;
+    private String[] sort;
 
     public DocumentsQuery() {}
 
@@ -47,6 +48,9 @@ public class DocumentsQuery {
         }
         if (filter != null) {
             jsonObject.put("filter", filter);
+        }
+        if (sort != null) {
+            jsonObject.put("sort", sort);
         }
         return jsonObject.toString();
     }
