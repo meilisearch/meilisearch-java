@@ -422,10 +422,12 @@ getting_started_check_task_status: |-
 getting_started_search: |-
   client.index("movies").search("botman");
 filtering_update_settings_1: |-
-  client.index("movies").updateFilterableAttributesSettings(new String[]
+  client.index("movie_ratings").updateFilterableAttributesSettings(new String[]
   {
     "genres",
-    "director"
+    "director",
+    "release_date",
+    "rating"
   });
 faceted_search_1: |-
   SearchRequest searchRequest = SearchRequest.builder().q("classic").facets(new String[]
@@ -1224,7 +1226,7 @@ build_faceted_navigation_2: |-
   client.index("books").search(searchRequest);
 combine_filters_and_sort_1: |-
   Settings settings = new Settings();
-  settings.setFilterableAttributes(new String[] {"genres", "release_date"});
+  settings.setFilterableAttributes(new String[] {"genres", "release_date", "rating"});
   settings.setSortableAttributes(new String[] {"rating", "release_date"});
   client.index("movies").updateSettings(settings);
 combine_filters_and_sort_2: |-
