@@ -71,10 +71,7 @@ public class TasksHandler {
      * @throws MeilisearchException if client request causes an error
      */
     TasksResults getTasks(String indexUid) throws MeilisearchException {
-        URLBuilder urlb = tasksPath().addParameter("indexUid", indexUid);
-
-        TasksResults result = httpClient.get(urlb.getURL(), TasksResults.class);
-        return result;
+        return getTasks(indexUid, null);
     }
 
     /**
