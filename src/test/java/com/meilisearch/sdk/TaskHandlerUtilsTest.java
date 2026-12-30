@@ -5,9 +5,26 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
 
 import com.meilisearch.sdk.model.TasksQuery;
+import okhttp3.mockwebserver.MockResponse;
+import okhttp3.mockwebserver.MockWebServer;
 import org.junit.jupiter.api.Test;
 
 class TaskHandlerUtilsTest {
+
+    @Test
+    void getTasksWithoutQueryFiltersByIndex() throws Exception {
+        try (MockWebServer server = new MockWebServer()) {
+            server.start();
+            server.enqueue(new MockResponse().setBody("{\"results\":[]}"));
+            Client client =
+                    new Client(
+                            new Config("http://" + server.getHostName() + ":" + server.getPort()));
+
+            client.index("movies").getTasks();
+
+            assertThat(server.takeRequest().getPath(), is(equalTo("/tasks?indexUids=movies")));
+        }
+    }
 
     @Test
     void addIndexUidToQueryWithParamNull() {
